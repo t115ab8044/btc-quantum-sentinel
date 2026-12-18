@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>比特幣量子風險哨兵</title>
+<style>
+:root{
+  --bg:#f3f4f7;--panel:#fff;--panel2:#f8f9fb;--ink:#14161b;--muted:#5f6774;--line:#e3e6ec;
+  --accent:#e8780a;--accent-soft:#fff1e0;--accent-ink:#fff;
+  --high:#c62828;--high-bg:#fdecea;--med:#a85f00;--med-bg:#fff4e0;--low:#2e7d32;--low-bg:#e7f4e8;--info:#455a64;--info-bg:#eceff1;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 16px rgba(16,24,40,.05);
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;--r:14px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1115;--panel:#171a20;--panel2:#1d2128;--ink:#e9ebef;--muted:#9aa3ae;--line:#2a2f38;
+  --accent:#f39a35;--accent-soft:#33240f;--accent-ink:#141414;
+  --high:#ff8a80;--high-bg:#3a1f1f;--med:#ffcc80;--med-bg:#3a2e17;--low:#a5d6a7;--low-bg:#1c3220;--info:#b0bec5;--info-bg:#262b31;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif}
+select,textarea,input,button{font:inherit;color:inherit}
+select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 9px}
+select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+small{font-size:13px}
+
+/* ---- header ---- */
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--accent);display:grid;place-items:center;flex:none}
+.logo svg{width:24px;height:24px}
+h1{font-size:18px;margin:0;line-height:1.25}
+h1 small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--panel2);font-size:12.5px;white-space:nowrap}
+button.pill{cursor:pointer}
+.pill b{font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.dot.d-ok{background:var(--low)}.dot.d-warn{background:var(--med)}
+.dot.d-live{background:var(--low);box-shadow:0 0 0 0 var(--low);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,125,50,.5)}70%{box-shadow:0 0 0 7px rgba(46,125,50,0)}100%{box-shadow:0 0 0 0 rgba(46,125,50,0)}}
+
+/* ---- layout ---- */
+.layout{max-width:1240px;margin:0 auto;padding:20px 20px 40px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+main{min-width:0}
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr);padding:14px 12px 30px}.side{position:static!important}}
+@media (max-width:600px){header{position:static}.pill{white-space:normal}.hwrap{padding:10px 12px}.card{padding:14px}.nav button{flex:none}}
+.side{position:sticky;top:78px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.cardh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cardh h2{font-size:16px;margin:0}
+textarea{width:100%;min-height:150px;font-family:var(--mono);font-size:13px;resize:vertical;line-height:1.5}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 13px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:650}
+button.primary:hover{filter:brightness(1.06)}
+button.block{width:100%;padding:10px}
+button.small{padding:2px 9px;font-size:12.5px;border-radius:7px}
+button:disabled{opacity:.55;cursor:wait}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.demo-note{background:var(--med-bg);color:var(--med);border-radius:9px;padding:7px 11px;font-size:13px;margin-top:10px}
+details.fold{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+details.fold>summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.fold>summary::after{content:"＋";color:var(--muted);font-weight:400}
+details.fold[open]>summary::after{content:"－"}
+details.fold>summary::-webkit-details-marker{display:none}
+.principles{list-style:none;margin:0;padding:0;font-size:13.5px}
+.principles li{display:flex;gap:8px;padding:4px 0}
+.principles li::before{content:"✓";color:var(--low);font-weight:700}
+
+/* ---- tabs ---- */
+.nav{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:5px;overflow-x:auto;margin-bottom:14px}
+.nav button{flex:1;display:flex;gap:8px;align-items:center;justify-content:center;border:0;background:none;padding:9px 12px;border-radius:10px;color:var(--muted);white-space:nowrap;font-weight:500}
+.nav button:hover{background:var(--panel2)}
+.nav .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;background:var(--panel2)}
+.nav button.on{background:var(--accent-soft);color:var(--ink);font-weight:650}
+.nav button.on .n{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.view{display:none}.view.on{display:block}
+.viewhead{margin:0 0 16px}
+.viewhead h2{font-size:20px;margin:0}
+.viewhead p{margin:3px 0 0;color:var(--muted);font-size:14px}
+
+/* ---- common blocks ---- */
+.box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.box h3{font-size:14px;margin:0 0 10px}
+.sect{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--panel);margin-top:14px}
+.sect>h3{font-size:15px;margin:0 0 6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sect>h3 small{font-weight:400;color:var(--muted)}
+.cnt{font-size:12px;font-weight:600;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid2>.sect{margin-top:0}
+@media (max-width:1100px){.grid2{grid-template-columns:1fr}}
+.wrapgap{margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-top:3px solid var(--info)}
+.stat.high{border-top-color:var(--high)}.stat.low{border-top-color:var(--low)}.stat.med{border-top-color:var(--med)}
+.stat .k{font-size:12.5px;color:var(--muted)}.stat .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.35}
+.stat .s{font-size:12px;color:var(--muted)}
+.addr{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;border-left:5px solid var(--info);background:var(--panel)}
+.addr.high{border-left-color:var(--high)}.addr.low{border-left-color:var(--low)}.addr.medium{border-left-color:var(--med)}
+.addr .top{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;justify-content:space-between}
+.mono{font-family:var(--mono);font-size:13px;word-break:break-all}
+.badge{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-high{background:var(--high-bg);color:var(--high)}.b-medium{background:var(--med-bg);color:var(--med)}
+.b-low{background:var(--low-bg);color:var(--low)}.b-info,.b-none{background:var(--info-bg);color:var(--info)}
+.b-pass{background:var(--low-bg);color:var(--low)}.b-blocked{background:var(--high-bg);color:var(--high)}.b-warn{background:var(--med-bg);color:var(--med)}
+ul.reasons{margin:6px 0 0;padding-left:20px;font-size:14px}
+.meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--panel2)}
+td.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+tr.stress td{background:var(--med-bg)}
+.tablewrap{overflow-x:auto;margin:10px 0 14px;border:1px solid var(--line);border-radius:12px}
+.tablewrap tr:last-child td{border-bottom:0}
+.warn{background:var(--med-bg);color:var(--med);border-radius:9px;padding:8px 11px;margin:8px 0;font-size:14px}
+.err{background:var(--high-bg);color:var(--high);border-radius:9px;padding:9px 12px;margin-bottom:10px}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--line);padding:9px 0;display:flex;gap:10px;align-items:flex-start}
+.list li:last-child{border:0}
+.list li>.badge{margin-top:2px}
+.empty{color:var(--muted);padding:44px 16px;text-align:center}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.empty button{margin-top:12px}
+.inline{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+button.small{white-space:nowrap}
+
+/* ---- AI patrol ---- */
+.steps{display:flex;flex-wrap:wrap;gap:6px 0;margin:0 0 16px;padding:0;list-style:none;counter-reset:s;font-size:13px}
+.steps li{display:flex;align-items:center;color:var(--muted)}
+.steps li::before{counter-increment:s;content:counter(s);width:20px;height:20px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:inline-grid;place-items:center;font-size:11px;margin-right:6px;color:var(--ink)}
+.steps li:not(:last-child)::after{content:"";width:18px;height:1px;background:var(--line);margin:0 8px}
+.steps li:last-child{color:var(--ink);font-weight:600}
+.steps li:last-child::before{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.control{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.control .primary{padding:10px 22px;font-size:15px}
+.switch{display:inline-flex;gap:8px;align-items:center;cursor:pointer;font-size:14px}
+.switch input{appearance:none;-webkit-appearance:none;width:36px;height:21px;border-radius:999px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .15s;flex:none}
+.switch input::before{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::before{left:17px}
+.field{display:flex;gap:8px;align-items:center;font-size:14px}
+.box details.fold{margin-top:12px;padding-top:10px}
+.box details.fold>summary{font-weight:500;font-size:14px;color:var(--muted)}
+.banner{border-radius:12px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start}
+.banner.urgent{background:var(--high-bg)}.banner.attention{background:var(--med-bg)}.banner.normal{background:var(--low-bg)}
+.banner .bi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none;color:#fff}
+.banner.urgent .bi{background:var(--high)}.banner.attention .bi{background:var(--med)}.banner.normal .bi{background:var(--low)}
+.banner .bt{font-size:18px;font-weight:700}
+.banner.urgent .bt{color:var(--high)}.banner.attention .bt{color:var(--med)}.banner.normal .bt{color:var(--low)}
+.banner p{margin:2px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
+.tags .badge{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.prio{display:inline-grid;place-items:center;width:30px;height:24px;border-radius:7px;font-size:12px;font-weight:700;flex:none}
+.prio.P1{background:var(--high-bg);color:var(--high)}.prio.P2{background:var(--med-bg);color:var(--med)}.prio.P3{background:var(--info-bg);color:var(--info)}
+details.sect>summary{cursor:pointer;font-weight:600}
+
+/* ---- auto patrol ---- */
+.state{display:flex;flex-direction:column;gap:6px}
+.state .live{display:flex;gap:8px;align-items:center;font-weight:650}
+.big{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:inherit}
+.alertbox{background:var(--high-bg);color:var(--high);border-radius:12px;padding:12px 14px;margin-top:14px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.alertbox div{flex:1;min-width:220px}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{position:relative;padding:8px 0 10px 22px;border-left:2px solid var(--line);margin-left:6px}
+.timeline li:last-child{border-left-color:transparent}
+.timeline li::before{content:"";position:absolute;left:-7px;top:13px;width:12px;height:12px;border-radius:50%;background:var(--info);border:2px solid var(--panel)}
+.timeline li.urgent::before,.timeline li.error::before{background:var(--high)}
+.timeline li.attention::before{background:var(--med)}.timeline li.normal::before{background:var(--low)}
+.timeline .when{font-weight:650;font-variant-numeric:tabular-nums}
+
+footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.2 8.4 7.5 10 4.3-1.6 7.5-5.4 7.5-10v-6z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg></div>
+      <h1>比特幣量子風險哨兵<small>找出公鑰已曝光的資金、試算遷移成本，由 AI 持續監測：只監測，不簽章</small></h1>
+    </div>
+    <div class="pills">
+      <span class="pill" id="mk"><span class="dot"></span>讀取市場資料…</span>
+      <span class="pill" id="aiStatus"><span class="dot"></span>AI：檢查中</span>
+      <button class="pill" id="autoChip" title="前往自動巡檢"><span class="dot"></span>自動巡檢：關閉</button>
+      <a class="pill" href="/static/guide.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;font-weight:600">📖 使用說明</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <section class="card">
+      <div class="cardh">
+        <h2>監測清單</h2>
+        <select id="network" title="比特幣網路" aria-label="比特幣網路">
+          <option value="mainnet">主網</option>
+          <option value="testnet4">測試網 testnet4</option>
+          <option value="signet">signet</option>
+        </select>
+      </div>
+      <textarea id="addrs" placeholder="每行一個比特幣地址，後面可以加空白和標籤，例如：&#10;bc1q... 冷錢包&#10;1A2b... 舊交易所提領"></textarea>
+      <p class="hint">只需要公開地址，不需要私鑰或助記詞。</p>
+      <div class="btns"><button class="primary block" id="scanBtn">掃描地址</button></div>
+      <div class="row2">
+        <button id="demoBtn">載入示範資料</button>
+        <button id="randBtn" title="從最新區塊隨機抽一個真實地址">抽查真實地址</button>
+      </div>
+      <div class="demo-note" id="demoNote" hidden>目前是<b>示範模式</b>：5 個地址與金額都是<b>虛構的模擬資料</b>，手續費與價格是即時資料。修改清單內容就會回到真實查詢。</div>
+      <p class="hint" id="randNote"></p>
+
+      <details class="fold">
+        <summary>安全目的地址（選填）</summary>
+        <textarea id="safe" style="min-height:70px;margin-top:8px" placeholder="在你自己的錢包產生全新的 P2WPKH（bc1q 開頭）地址，貼在這裡"></textarea>
+        <p class="hint">遷移建議只會指向這裡列出的地址，系統會檢查它是不是全新、未使用過。</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <div class="cardh"><h2>安全設計</h2></div>
+      <ul class="principles">
+        <li>只讀公開的鏈上資料，不碰私鑰</li>
+        <li>AI 只監測、提建議，沒有簽章或轉帳能力</li>
+        <li>AI 的輸出先經過程式化護欄檢查</li>
+        <li>要不要搬幣，由你自己在錢包確認、簽章</li>
+      </ul>
+    </section>
+  </aside>
+
+  <main>
+    <nav class="nav">
+      <button class="on" data-v="scan"><span class="n">1</span>曝險掃描</button>
+      <button data-v="plan"><span class="n">2</span>遷移與手續費</button>
+      <button data-v="quantum"><span class="n">3</span>量子情境</button>
+      <button data-v="agent"><span class="n">4</span>AI 巡檢</button>
+      <button data-v="auto"><span class="n">5</span>自動巡檢</button>
+    </nav>
+
+    <section class="card">
+      <div class="view on" id="v-scan">
+        <div class="viewhead"><h2>曝險掃描</h2><p>檢查每個地址的公鑰是否已經公開在鏈上，以及有多少資金暴露在未來的量子風險下。</p></div>
+        <div id="scanOut"><div class="empty"><b>還沒有掃描結果</b>在左側輸入地址後按「掃描地址」，或先用示範資料看看。<br><button class="demoCta">載入示範資料</button></div></div>
+      </div>
+
+      <div class="view" id="v-plan">
+        <div class="viewhead"><h2>遷移與手續費</h2><p>把曝險資金搬到全新地址要花多少手續費、等多久，以及未來改用抗量子簽章的成本。</p></div>
+        <div id="planOut"><div class="empty"><b>還沒有資料</b>先完成「曝險掃描」，才能試算遷移成本。</div></div>
+      </div>
+
+      <div class="view" id="v-quantum">
+        <div class="viewhead"><h2>量子情境</h2><p>在兩種假設的量子攻擊能力下，你的資金分別面臨什麼風險、該怎麼應對。</p></div>
+        <div id="quantumOut"><div class="empty"><b>還沒有資料</b>先完成「曝險掃描」，才能看各種量子情境下的風險。</div></div>
+      </div>
+
+      <div class="view" id="v-agent">
+        <div class="viewhead"><h2>AI 巡檢</h2><p>和上次巡檢比較、找出變化，由 AI 判讀並排出處理優先順序。AI 的建議會先通過護欄檢查才顯示。</p></div>
+        <ol class="steps"><li>掃描地址</li><li>比較上次巡檢</li><li>規則式警示</li><li>AI 判讀</li><li>護欄檢查</li><li>你決定、你簽章</li></ol>
+        <div class="box">
+          <div class="control">
+            <button class="primary" id="patrolBtn">執行巡檢</button>
+            <label class="switch"><input type="checkbox" id="useAi" checked> 使用 AI 判讀</label>
+            <label class="field" title="一次判讀：程式先查好資料，AI 只被呼叫 1 次。代理模式：AI 自己決定呼叫哪些工具，約多用 4–5 倍額度。">判讀方式
+              <select id="aiMode"><option value="oneshot">一次判讀（省額度）</option><option value="agent">代理模式（AI 自己選工具）</option></select></label>
+          </div>
+          <details class="fold">
+            <summary>進階選項</summary>
+            <div class="control" style="margin-top:10px">
+              <label class="switch"><input type="checkbox" id="fresh"> 重新呼叫 AI（不用快取）</label>
+              <button id="resetBtn" class="small" title="清除真實查詢的巡檢紀錄">清除巡檢紀錄</button>
+            </div>
+            <p class="hint">示範資料預設重用先前的 AI 報告，不花額度，畫面會標示「快取結果」。打開「重新呼叫 AI」會即時呼叫 AI，可能要等 1–2 分鐘。</p>
+          </details>
+        </div>
+        <div id="agentOut" class="wrapgap"><div class="empty"><b>按「執行巡檢」開始</b>示範模式會展示「上次 → 這次」的變化偵測、優先順序與護欄攔截。</div></div>
+      </div>
+
+      <div class="view" id="v-auto">
+        <div class="viewhead"><h2>自動巡檢</h2><p>伺服器照固定間隔自動巡檢，出現新的中、高風險警示就通知你。關掉網頁也會繼續巡檢。</p></div>
+        <div class="grid2">
+          <div class="box">
+            <h3>設定</h3>
+            <div class="state">
+              <label class="field">巡檢間隔
+                <select id="autoInt"><option value="1">每 1 分鐘（示範用）</option><option value="5">每 5 分鐘</option><option value="15" selected>每 15 分鐘</option><option value="30">每 30 分鐘</option><option value="60">每 60 分鐘</option></select></label>
+              <label class="switch" title="只有出現新曝險、未確認轉出、餘額變動等重要變化時才呼叫 AI。"><input type="checkbox" id="autoAi" checked> 有重要變化才呼叫 AI</label>
+            </div>
+            <div class="btns">
+              <button class="primary" id="autoBtn">開始自動巡檢</button>
+              <button id="autoStop" hidden>停止</button>
+            </div>
+            <p class="hint">巡檢對象是左側目前的監測清單（或示範資料）。沒有變化時用規則式報告，自動巡檢每天最多呼叫 AI 10 次。</p>
+          </div>
+          <div class="box" id="autoState"></div>
+        </div>
+        <div id="autoAlert"></div>
+        <section class="sect"><h3>巡檢紀錄</h3><ul class="timeline" id="autoLog"></ul></section>
+      </div>
+    </section>
+  </main>
+</div>
+<footer>資料來源：mempool.space 公開 API（區塊鏈資料、手續費、價格）。量子威脅為未來的可能性，本工具的情境與抗量子簽章大小僅供說明，不是預測。本工具不提供投資建議。</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const btc = sats => (sats / 1e8).toFixed(8).replace(/\.?0+$/, "") + " BTC";
+const usd = v => v == null ? "" : "US$" + Number(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const date = t => t ? new Date(t * 1000).toLocaleString("zh-TW", {hour12: false}) : "";
+const clock = t => new Date(t * 1000).toLocaleTimeString("zh-TW", {hour12: false});
+const LEVEL = {high: "高", medium: "中", low: "低", info: "資訊", none: "—"};
+const ACTION = {investigate_unexpected_spend: "調查未預期的轉出", migrate_funds: "遷移曝險資金", stop_address_reuse: "停止重複使用地址",
+  wait_for_lower_fees: "等手續費下降再遷移", keep_monitoring: "持續監測", no_action: "不需處理"};
+const TIER = {fastestFee: "最快", halfHourFee: "約 30 分鐘", hourFee: "約 1 小時", economyFee: "經濟", minimumFee: "最低", none: "—"};
+const STATUS = {urgent: "需要立即處理", attention: "需要留意", normal: "目前正常"};
+const CHANGE = {first_run: "首次", added: "新增", new_exposure: "新曝險", new_in_flight: "未確認轉出", balance_change: "餘額變動", fee_change: "手續費"};
+
+let demo = false, last = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || `HTTP ${r.status}`);
+  return j;
+}
+const network = () => $("#network").value;
+function watchList() {
+  return $("#addrs").value.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^(\S+)[\s,，]*(.*)$/);
+    return {address: m[1], label: m[2] || ""};
+  });
+}
+const safeList = () => $("#safe").value.split(/[\s,，]+/).map(s => s.trim()).filter(Boolean);
+function busy(btn, on, text) { btn.disabled = on; if (text) btn.textContent = text; }
+const pill = (dot, html) => `<span class="dot ${dot ? "d-" + dot : ""}"></span><span>${html}</span>`;
+
+function setMarket(m) {
+  if (!m) return;
+  const f = m.fees, fallback = m.source !== "live" || m.provider !== "mempool.space";
+  $("#mk").title = m.note || m.error || `資料來源：${m.provider || "備援數值"}`;
+  $("#mk").innerHTML = pill(fallback ? "warn" : "ok",
+    (m.source !== "live" ? "備援數值 · " : m.provider !== "mempool.space" ? `備援來源 ${esc(m.provider)} · ` : "") +
+    (m.height ? `區塊 <b>${m.height.toLocaleString()}</b> · ` : "") +
+    `手續費 <b>${f.fastestFee}/${f.hourFee}/${f.economyFee}</b> sat/vB` +
+    (m.price_usd ? ` · BTC <b>${usd(m.price_usd)}</b>` : ""));
+}
+
+document.querySelectorAll(".nav button").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".nav button").forEach(x => x.classList.toggle("on", x === t));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + t.dataset.v));
+  const nav = t.parentElement;   // 手機上分頁列可以左右捲動，讓目前的分頁保持在畫面內
+  nav.scrollTo({left: t.offsetLeft - (nav.clientWidth - t.offsetWidth) / 2, behavior: "smooth"});
+});
+function showTab(v) { document.querySelector(`.nav button[data-v="${v}"]`).click(); }
+document.addEventListener("click", e => { if (e.target.closest(".demoCta")) $("#demoBtn").click(); });
+$("#autoChip").onclick = () => showTab("auto");
+
+$("#addrs").addEventListener("input", () => { demo = false; $("#demoNote").hidden = true; });
+$("#network").addEventListener("change", () => api("/api/market?network=" + network()).then(setMarket).catch(() => {}));
+
+// ---------- ① 掃描 ----------
+async function scan(useDemo) {
+  const btn = $("#scanBtn");
+  busy(btn, true, "掃描中…");
+  $("#scanOut").innerHTML = `<div class="empty">查詢鏈上資料中…</div>`;
+  showTab("scan");
+  try {
+    const d = await api("/api/scan", useDemo ? {demo: true} : {addresses: watchList(), network: network()});
+    last = d; setMarket(d.market);
+    renderScan(d); renderQuantum(d); await renderPlan("p2wpkh");
+  } catch (e) {
+    $("#scanOut").innerHTML = `<div class="err">${esc(e.message)}</div>`;
+  } finally { busy(btn, false, "掃描地址"); }
+}
+$("#scanBtn").onclick = () => scan(demo);
+$("#demoBtn").onclick = async () => {
+  demo = true; $("#demoNote").hidden = false;
+  $("#addrs").value = ["示範A-舊交易所提領地址", "示範B-Taproot錢包", "示範C-冷錢包", "示範D-日常錢包", "示範E-備用錢包"].join("\n");
+  $("#network").value = "mainnet";
+  await scan(true);
+};
+$("#randBtn").onclick = async () => {
+  const btn = $("#randBtn"); busy(btn, true);
+  try {
+    const r = await api("/api/random?network=" + network());
+    demo = false; $("#demoNote").hidden = true;
+    $("#addrs").value = (($("#addrs").value.trim() && !$("#addrs").value.includes("示範")) ? $("#addrs").value.trim() + "\n" : "") + r.address + " 隨機抽查";
+    $("#randNote").textContent = `從${r.source}隨機抽出的真實地址，不代表任何特定人士。`;
+    await scan(false);
+  } catch (e) { $("#randNote").textContent = "抽查失敗：" + e.message; }
+  finally { busy(btn, false); }
+};
+
+function renderScan(d) {
+  const s = d.summary, by = s.by_exposure;
+  let h = "";
+  if (d.demo) h += `<div class="demo-note" style="margin:0 0 14px">以下地址、餘額與交易都是<b>模擬資料</b>。</div>`;
+  h += `<div class="stats">
+    <div class="stat"><div class="k">檢查的總餘額</div><div class="v">${btc(s.total_sats)}</div><div class="s">${s.valid} 個有效地址</div></div>
+    <div class="stat high"><div class="k">長期曝險資金</div><div class="v" style="color:var(--high)">${btc(s.exposed_sats)}</div><div class="s">占 ${(s.exposed_share * 100).toFixed(1)}% · ${by.long.count} 個地址</div></div>
+    <div class="stat low"><div class="k">雜湊保護中</div><div class="v" style="color:var(--low)">${btc(by.protected.sats)}</div><div class="s">${by.protected.count} 個地址</div></div>
+    <div class="stat ${s.in_flight_alerts.length ? "high" : ""}"><div class="k">未確認轉出警示</div><div class="v" style="color:${s.in_flight_alerts.length ? "var(--high)" : "inherit"}">${s.in_flight_alerts.length}</div><div class="s">記憶池中正在轉出</div></div>
+  </div>`;
+  for (const r of d.results) {
+    if (r.status !== "ok") {
+      h += `<div class="addr high"><div class="top"><span class="mono">${esc(r.address)}</span><span class="badge b-high">${r.status === "invalid" ? "格式錯誤" : "查詢失敗"}</span></div><div class="meta">${esc(r.error)}</div></div>`;
+      continue;
+    }
+    const lv = r.in_flight_spend ? "high" : r.level;
+    const addrHtml = r.url ? `<a class="mono" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.address)}</a>` : `<span class="mono">${esc(r.address)}</span>`;
+    const rev = r.reveal_tx ? (r.reveal_tx.url
+      ? `公鑰揭露於 <a href="${esc(r.reveal_tx.url)}" target="_blank" rel="noopener">${esc(r.reveal_tx.txid.slice(0, 12))}…</a>（${date(r.reveal_tx.block_time)}）`
+      : `公鑰揭露於 ${esc(r.reveal_tx.txid)}（${date(r.reveal_tx.block_time)}）`) : "";
+    h += `<div class="addr ${lv}">
+      <div class="top"><div>${r.label ? `<b>${esc(r.label)}</b><br>` : ""}${addrHtml}</div>
+        <div><span class="badge b-${r.level}">${esc(r.exposure_label)}</span> ${r.in_flight_spend ? `<span class="badge b-high">未確認轉出</span>` : ""}</div></div>
+      <div class="meta"><span>${esc(r.type_label)}</span><span>餘額 <b>${btc(r.balance_sats)}</b></span><span>${r.utxo_count} 個 UTXO</span><span>${r.tx_count} 筆交易</span>${rev ? `<span>${rev}</span>` : ""}</div>
+      <ul class="reasons">${[r.headline, ...r.reasons].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    </div>`;
+  }
+  $("#scanOut").innerHTML = h;
+}
+
+// ---------- ② 遷移 ----------
+async function renderPlan(dest) {
+  const el = $("#planOut");
+  const entries = (last?.results || []).filter(r => r.status === "ok" && r.exposure === "long")
+    .map(r => ({address: r.address, type: r.type, utxo_count: r.utxo_count, utxo_values: r.utxo_values, balance_sats: r.balance_sats}));
+  if (!entries.length) { el.innerHTML = `<div class="empty"><b>不需要遷移</b>沒有長期曝險的資金。</div>`; return; }
+  el.innerHTML = `<div class="empty">試算中…</div>`;
+  let d;
+  try { d = await api("/api/plan", {entries, network: last.demo ? "mainnet" : last.network, dest_type: dest}); }
+  catch (e) { el.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  const p = d.plan;
+  if (!p.ok) { el.innerHTML = `<div class="empty">${esc(p.error)}</div>`; return; }
+  const opts = [["p2wpkh", "全新 P2WPKH（建議）"], ["p2wsh", "P2WSH（多簽）"], ["p2tr", "Taproot P2TR"], ["p2pkh", "傳統 P2PKH"]]
+    .map(([v, t]) => `<option value="${v}" ${v === dest ? "selected" : ""}>${t}</option>`).join("");
+  let h = `<div class="stats">
+      <div class="stat high"><div class="k">要遷移的資金</div><div class="v">${btc(p.total_sats)}</div><div class="s">${p.address_count} 個地址 · ${p.utxo_total} 個 UTXO</div></div>
+      <div class="stat"><div class="k">目的地址類型</div><div style="margin-top:6px"><select id="destSel">${opts}</select></div><div class="s">換類型會重新試算</div></div>
+    </div>`;
+  h += p.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("");
+  h += `<h3 style="font-size:15px;margin:14px 0 0">不同手續費情境下的成本與等待時間</h3>
+    <div class="tablewrap"><table><thead><tr><th>情境</th><th>費率</th><th>預估確認</th><th>合併成 1 筆</th><th>每個地址分開</th><th>手續費占比</th><th>不划算的 UTXO</th></tr></thead><tbody>`;
+  for (const r of p.rows) {
+    h += `<tr class="${r.stress ? "stress" : ""}"><td>${esc(r.label)}</td><td class="num">${r.rate} sat/vB</td><td>${esc(r.eta)}</td>
+      <td class="num">${r.consolidated.fee_sats.toLocaleString()} sats<br><small>${usd(r.consolidated.fee_usd)}${r.consolidated.txs > 1 ? ` · 需拆成 ${r.consolidated.txs} 筆` : ""}</small></td>
+      <td class="num">${r.separate.fee_sats.toLocaleString()} sats<br><small>${r.separate.txs} 筆 ${usd(r.separate.fee_usd)}</small></td>
+      <td class="num">${(r.fee_share * 100).toFixed(4)}%</td><td class="num">${r.uneconomical_utxos}</td></tr>`;
+  }
+  h += `</tbody></table></div>`;
+  if (p.privacy_note) h += `<p class="hint">🔒 ${esc(p.privacy_note)}</p>`;
+  h += `<p class="hint">「不划算的 UTXO」：花費它的手續費比它本身的金額還高，搬了反而虧錢。黃色列是假設的擁擠情境，用來說明「趁手續費低時先遷移」的價值。</p>`;
+  h += `<h3 style="font-size:15px;margin:22px 0 0">假設情境：未來用抗量子簽章花費這些 UTXO</h3>
+    <p class="hint">比特幣目前<b>尚未採用</b>任何抗量子簽章。下表假設簽章與公鑰放在見證區、享有見證折扣，以「約 1 小時」費率 ${d.market.fees.hourFee} sat/vB 試算。</p>
+    <div class="tablewrap"><table><thead><tr><th>簽章方案</th><th>每個輸入大小</th><th>是目前輸入的幾倍</th><th>花費全部 UTXO 的手續費</th></tr></thead><tbody>`;
+  for (const q of p.pq_scenarios) {
+    h += `<tr><td>${esc(q.name)}</td><td class="num">${q.input_vb} vB</td><td class="num">${q.times_current} 倍</td><td class="num">${q.fee_sats_at_hour_rate.toLocaleString()} sats ${usd(q.fee_usd)}</td></tr>`;
+  }
+  h += `</tbody></table></div>`;
+  el.innerHTML = h;
+  $("#destSel").onchange = e => renderPlan(e.target.value);
+}
+
+// ---------- ③ 量子情境 ----------
+function renderQuantum(d) {
+  const mx = d.matrix;
+  let h = `<div class="tablewrap" style="margin-top:0"><table><thead><tr><th>你的資金</th>${mx.scenarios.map(s => `<th>${esc(s.name)}<br><small style="font-weight:400">${esc(s.detail)}</small></th>`).join("")}</tr></thead><tbody>`;
+  for (const r of mx.rows) {
+    h += `<tr><td><b>${esc(r.label)}</b><br><small>${r.count} 個地址 · ${btc(r.sats)}</small></td>` +
+      mx.scenarios.map(s => { const c = r.cells[s.id]; return `<td><span class="badge b-${c.risk}">${LEVEL[c.risk]}</span> ${esc(c.text)}</td>`; }).join("") + `</tr>`;
+  }
+  h += `</tbody></table></div><div class="grid2">`;
+  for (const g of mx.mitigations) {
+    h += `<section class="sect"><h3>${esc(g.when)}</h3><ul class="reasons">${g.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>`;
+  }
+  $("#quantumOut").innerHTML = h + `</div>`;
+}
+
+// ---------- ④ AI 巡檢 ----------
+$("#patrolBtn").onclick = async () => {
+  const btn = $("#patrolBtn");
+  busy(btn, true, "巡檢中…");
+  $("#agentOut").innerHTML = `<div class="empty"><b>巡檢中…</b>${$("#useAi").checked ? "AI 判讀通常需要 10–60 秒，Google 忙碌時會自動換模型重試。" : ""}</div>`;
+  try {
+    const ai = {use_ai: $("#useAi").checked, ai_mode: $("#aiMode").value, fresh: $("#fresh").checked};
+    const body = demo ? {demo: true, safe: safeList(), ...ai}
+      : {watch: watchList(), safe: safeList(), network: network(), ...ai};
+    const d = await api("/api/patrol", body);
+    setMarket(d.market);
+    renderAgent(d);
+  } catch (e) { $("#agentOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  finally { busy(btn, false, "執行巡檢"); }
+};
+$("#resetBtn").onclick = async () => { await api("/api/reset-history", {}); $("#agentOut").innerHTML = `<div class="empty"><b>已清除巡檢紀錄</b>下一次巡檢會當作第一次。</div>`; };
+
+function shortAddr(a) { return a.length > 24 ? a.slice(0, 12) + "…" + a.slice(-8) : a; }
+
+function renderAgent(d, auto) {
+  const r = d.report, ag = d.agent;
+  const labelOf = Object.fromEntries(d.results.map(x => [x.address, x.label]));
+  const who = a => a ? `<span class="mono">${esc(labelOf[a] ? labelOf[a].slice(0, 24) : shortAddr(a))}</span>` : "";
+  const engine = ag.mode === "ai" ? `AI 判讀 · ${esc(ag.model)} · ${ag.ai_mode === "agent" ? "代理模式" : "一次判讀"}` : "規則式巡檢";
+  let h = auto ? `<p class="hint" style="margin:0 0 10px">以下是 ${date(d.time)} 的<b>自動巡檢</b>完整報告。</p>` : "";
+  if (d.demo) h += `<div class="demo-note" style="margin:0 0 12px">示範模式：地址與「上次巡檢」都是<b>模擬資料</b>，手續費為即時資料。</div>`;
+  h += `<div class="banner ${r.overall_status}"><div class="bi">${r.overall_status === "normal" ? "✓" : "!"}</div><div>
+      <div class="bt">${STATUS[r.overall_status]}</div><p>${esc(r.summary)}</p>
+      <div class="tags"><span class="badge">${engine}</span>${ag.cached_at ? `<span class="badge">快取結果 · ${date(ag.cached_at)} 由 AI 產生</span>` : ""}
+        <span>巡檢耗時 ${d.elapsed} 秒${d.previous_time ? ` · 上次巡檢 ${date(d.previous_time)}` : ""}</span></div></div></div>`;
+  if (ag.error) h += `<div class="warn">${esc(ag.error)}</div>`;
+  if (ag.note) h += `<p class="hint">${esc(ag.note)}</p>`;
+  if (ag.fallback_from && ag.fallback_from.length) h += `<p class="hint">先試過但失敗的模型：${esc(ag.fallback_from.join("、"))}</p>`;
+  if (ag.cached_at) h += `<p class="hint">示範資料固定不變，這份 AI 報告重用先前的結果以節省額度，並已重新通過下方護欄檢查。要即時呼叫 AI，請在「進階選項」打開「重新呼叫 AI」。</p>`;
+
+  const sev = {high: 0, medium: 1, low: 2};
+  h += `<div class="grid2 wrapgap">
+    <section class="sect"><h3>和上次巡檢相比 <span class="cnt">${d.changes.length}</span></h3><ul class="list">` +
+      d.changes.map(c => `<li><span class="badge b-info">${esc(CHANGE[c.change] || c.change)}</span><div>${who(c.address)} ${esc(c.text)}</div></li>`).join("") +
+      (d.changes.length ? "" : `<li>沒有變化。</li>`) + `</ul></section>
+    <section class="sect"><h3>警示 <span class="cnt">${r.alerts.length}</span></h3><ul class="list">` +
+      [...r.alerts].sort((a, b) => sev[a.severity] - sev[b.severity]).map(a => `<li><span class="badge b-${a.severity}">${LEVEL[a.severity]}</span><div><b>${esc(a.finding)}</b> ${who(a.address)}<br><small>${esc(a.evidence)}</small></div></li>`).join("") +
+      (r.alerts.length ? "" : `<li>沒有警示。</li>`) + `</ul></section></div>`;
+
+  h += `<section class="sect"><h3>建議行動 <small>需要你本人確認與簽章</small></h3><ul class="list">` +
+    r.actions.map(a => `<li><span class="prio ${esc(a.priority)}">${esc(a.priority)}</span><div><b>${esc(ACTION[a.action] || a.action)}</b>${a.fee_tier !== "none" ? ` <small>· 建議費率：${TIER[a.fee_tier]}</small>` : ""}<br>${esc(a.detail)}${a.addresses.length ? `<br><small>${a.addresses.map(who).join("、")}</small>` : ""}</div></li>`).join("") + `</ul></section>`;
+
+  if (d.destinations.length) {
+    h += `<section class="sect"><h3>安全目的地址檢查</h3><ul class="list">` + d.destinations.map(x =>
+      `<li><span class="badge ${x.ok ? "b-pass" : "b-blocked"}">${x.ok ? "可用" : "不建議"}</span><div><span class="mono">${esc(x.address)}</span>${x.issue ? `<br><small>${esc(x.issue)}</small>` : ""}</div></li>`).join("") + `</ul></section>`;
+  }
+
+  const blocked = d.guard.filter(g => g.result === "blocked").length;
+  h += `<section class="sect"><h3>護欄檢查 <small>不依賴 AI 的程式化檢查${blocked ? ` · 攔截 ${blocked} 項` : ""}</small></h3><ul class="list">` +
+    d.guard.map(g => `<li><span class="badge b-${g.result}">${{pass: "通過", blocked: "已攔截", warn: "注意"}[g.result]}</span><div><b>${esc(g.check)}</b><br><small>${esc(g.detail)}</small></div></li>`).join("") + `</ul></section>`;
+
+  if (ag.trace.length) {
+    const byProgram = ag.trace.every(t => t.by === "program");
+    h += `<details class="sect"><summary>${byProgram ? "程式預先查詢、一次交給 AI 的資料" : "AI 代理自己呼叫的工具"}（${ag.trace.length} 項，全部唯讀）</summary><ol class="reasons">` +
+      ag.trace.map(t => `<li><code>${esc(t.tool)}</code> ${Object.keys(t.input).length ? `<small class="mono">${esc(JSON.stringify(t.input))}</small>` : ""}</li>`).join("") + `</ol></details>`;
+  }
+  $("#agentOut").innerHTML = h;
+}
+
+// ---------- ⑤ 自動巡檢 ----------
+let sched = null, seenRun, skew = 0;
+
+$("#autoBtn").onclick = async () => {
+  const btn = $("#autoBtn"); busy(btn, true);
+  try {
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+    const body = {safe: safeList(), interval_min: +$("#autoInt").value, ai: $("#autoAi").checked,
+      ...(demo ? {demo: true} : {watch: watchList(), network: network()})};
+    sched = await api("/api/schedule", body);
+    $("#autoAlert").innerHTML = "";
+    renderSched();
+  } catch (e) { $("#autoAlert").innerHTML = `<div class="err" style="margin-top:14px">${esc(e.message)}</div>`; }
+  finally { busy(btn, false); }
+};
+$("#autoStop").onclick = async () => { sched = await api("/api/schedule/stop", {}); renderSched(); };
+
+async function viewLastAuto() {
+  showTab("agent");
+  try { const d = await api("/api/schedule/last"); setMarket(d.market); renderAgent(d, true); }
+  catch (e) { $("#agentOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  $("#agentOut").scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+const alertText = e => e.new_alerts.length
+  ? "新警示：" + e.new_alerts.map(a => `${a.finding}${a.label ? "（" + a.label.slice(0, 16) + "）" : ""}`).join("；")
+  : "整體狀態比上次更嚴重：" + e.summary;
+
+function notifyRun(e) {
+  const title = `量子哨兵：${STATUS[e.status] || "巡檢結果"}`, body = alertText(e);
+  $("#autoAlert").innerHTML = `<div class="alertbox"><div><b>${esc(clock(e.time))} ${esc(title)}</b><br>${esc(body)}</div><button class="small viewAuto">查看完整報告</button></div>`;
+  $("#autoAlert .viewAuto").onclick = viewLastAuto;
+  if ("Notification" in window && Notification.permission === "granted") {
+    const n = new Notification(title, {body, tag: "sentinel"});
+    n.onclick = () => { window.focus(); viewLastAuto(); n.close(); };
+  }
+  document.title = "⚠ " + title;
+}
+
+function renderState() {
+  const s = sched; if (!s) return;
+  if (!s.enabled) {
+    $("#autoState").innerHTML = `<h3>狀態</h3><div class="state"><div class="live"><span class="dot"></span>已停止</div>
+      <p class="hint" style="margin:0">開始後，伺服器會照設定的間隔自動巡檢；出現新的中、高風險警示時會跳出通知。</p></div>`;
+    return;
+  }
+  let big = "巡檢中…", next = "";
+  if (!s.running && s.next_at) {
+    const left = Math.max(0, Math.round(s.next_at - (Date.now() / 1000 + skew)));
+    big = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    next = `下次巡檢 ${clock(s.next_at)} · `;
+  }
+  const target = s.demo ? "示範資料" : `${s.addresses} 個地址（${s.network}）`;
+  const pct = Math.min(100, s.ai_used_today / s.ai_daily_cap * 100);
+  $("#autoState").innerHTML = `<h3>狀態</h3><div class="state">
+    <div class="live"><span class="dot d-live"></span>執行中</div>
+    <div class="big">${big}</div>
+    <div class="hint" style="margin:0">${next}每 ${s.interval_min} 分鐘 · ${esc(target)}</div>
+    ${s.ai ? `<div style="font-size:13px;margin-top:6px">今天自動巡檢用了 AI <b>${s.ai_used_today}/${s.ai_daily_cap}</b> 次<div class="meter"><i style="width:${pct}%"></i></div></div>`
+      : `<div class="hint" style="margin:0">不使用 AI</div>`}
+  </div>`;
+}
+
+function renderSched() {
+  const s = sched; if (!s) return;
+  $("#autoChip").innerHTML = pill(s.enabled ? "live" : "", s.enabled ? `自動巡檢：每 ${s.interval_min} 分鐘` : "自動巡檢：關閉");
+  $("#autoBtn").textContent = s.enabled ? "套用目前清單並重新開始" : "開始自動巡檢";
+  $("#autoStop").hidden = !s.enabled;
+  renderState();
+  $("#autoLog").innerHTML = s.log.slice(0, 8).map((e, i) => {
+    const kind = e.mode === "error" ? "巡檢失敗" : e.mode === "ai" ? (e.cached ? "AI（快取）" : "AI · " + (e.model || "")) : "規則式";
+    return `<li class="${e.status || "error"}"><div class="inline"><span class="when">${esc(clock(e.time))}</span>
+        <span class="badge ${e.status ? {urgent: "b-high", attention: "b-medium", normal: "b-low"}[e.status] : "b-high"}">${e.status ? STATUS[e.status] : "失敗"}</span>
+        <small style="color:var(--muted)">${esc(kind)}${e.notify ? " · 🔔 已通知" : ""}</small>
+        ${i === 0 && e.status ? `<button class="small viewAuto">查看完整報告</button>` : ""}</div>
+      ${e.new_alerts.length ? `<div><small style="color:var(--high)">${esc(alertText(e))}</small></div>` : ""}
+      <div><small style="color:var(--muted)">${esc(e.error || e.note || (e.changes.length ? `和上次相比有 ${e.changes.length} 項變化` : "和上次相比沒有變化"))}</small></div></li>`;
+  }).join("") || `<li style="border:0"><small style="color:var(--muted)">還沒有紀錄。</small></li>`;
+  document.querySelectorAll("#autoLog .viewAuto").forEach(b => b.onclick = viewLastAuto);
+}
+
+async function pollSched() {
+  try {
+    const s = await api("/api/schedule");
+    skew = s.now - Date.now() / 1000;
+    const latest = s.log[0];
+    if (seenRun === undefined) seenRun = latest?.id ?? null;       // 打開網頁前的舊紀錄不通知
+    else if (latest && latest.id !== seenRun) { seenRun = latest.id; if (latest.notify) notifyRun(latest); }
+    sched = s; renderSched();
+  } catch (e) {}
+}
+pollSched(); setInterval(pollSched, 5000);
+setInterval(() => { if (sched?.enabled) renderState(); }, 1000);
+window.addEventListener("focus", () => { document.title = "比特幣量子風險哨兵"; });
+
+// ---------- 初始化 ----------
+api("/api/status").then(s => {
+  $("#aiStatus").innerHTML = s.ai
+    ? pill("ok", `AI：${s.provider === "gemini" ? "Gemini" : "Claude"} · ${esc(s.model)}`)
+    : pill("warn", "AI：未設定 key（規則式）");
+}).catch(() => {});
+api("/api/market?network=mainnet").then(setMarket).catch(() => { $("#mk").innerHTML = pill("warn", "市場資料無法取得"); });
+</script>
+</body>
+</html>

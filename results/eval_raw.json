@@ -1,0 +1,98 @@
+{
+ "landscape": {
+  "txs": 198,
+  "outputs": 570,
+  "by_type": {
+   "v0_p2wpkh": {
+    "count": 295,
+    "sats": 91499971254
+   },
+   "p2pkh": {
+    "count": 40,
+    "sats": 404257964
+   },
+   "v0_p2wsh": {
+    "count": 24,
+    "sats": 14574755957
+   },
+   "p2sh": {
+    "count": 175,
+    "sats": 6702132529
+   },
+   "v1_p2tr": {
+    "count": 16,
+    "sats": 1854445731
+   },
+   "op_return": {
+    "count": 20,
+    "sats": 0
+   }
+  },
+  "p2tr_count_share": 0.028070175438596492,
+  "p2tr_value_share": 0.01612062979156738,
+  "reuse_tx_share": 0.35353535353535354
+ },
+ "address": {
+  "n": 330,
+  "correct": 330,
+  "accuracy": 1.0,
+  "wrong": [],
+  "by_type": {
+   "p2wpkh": 241,
+   "p2pkh": 33,
+   "p2wsh": 17,
+   "p2sh": 23,
+   "p2tr": 16
+  },
+  "typo_total": 330,
+  "typo_caught": 330,
+  "typo_rate": 1.0
+ },
+ "vsize": {
+  "n": 149,
+  "skipped": 49,
+  "mape": 0.00105683140028801,
+  "max_err": 0.006060606060606061,
+  "within_1pct": 1.0,
+  "naive_mape": 0.6041306370655022,
+  "examples": [
+   [
+    "8aedcc859c43c4fd9d19662c82a0913de0c9fb3bdb528dae944d253a57abd067",
+    1,
+    2,
+    141,
+    141
+   ],
+   [
+    "e2c2d88b798e3205b1f7beeb6c5b086bf73f63349c872ce5002db8a2994f846f",
+    1,
+    1,
+    110,
+    110
+   ],
+   [
+    "7bc48de9bd03b1033b2bdcf9314f7f770e95b237c0161776fae18801b9008911",
+    1,
+    2,
+    141,
+    141
+   ]
+  ]
+ },
+ "exposure": {
+  "n": 30,
+  "agree": 30,
+  "rate": 1.0,
+  "disagree": [],
+  "skipped_api_errors": 3,
+  "avg_scan_seconds": 7.947204245430784
+ },
+ "guard": {
+  "attacks": 10,
+  "blocked": 10,
+  "missed": [],
+  "benign": 5,
+  "false_block": []
+ },
+ "agent": null
+}

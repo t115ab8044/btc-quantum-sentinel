@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>比特幣量子風險哨兵使用說明</title>
+<meta name="claude:search" content="比特幣量子風險哨兵的使用說明。先用一個五步驟的故事解釋量子電腦為什麼威脅比特幣，再提供可搜尋、分類的專有名詞解釋（UTXO、手續費、Taproot、護欄等），最後逐一說明網頁五個分頁的操作步驟與常見問題。像一份附名詞表的產品說明書。">
+<style>
+:root{
+  --bg:#f3f4f7;--panel:#fff;--panel2:#f8f9fb;--ink:#14161b;--muted:#5f6774;--line:#e3e6ec;
+  --accent:#e8780a;--accent-soft:#fff1e0;--accent-ink:#fff;
+  --high:#c62828;--high-bg:#fdecea;--med:#a85f00;--med-bg:#fff4e0;--low:#2e7d32;--low-bg:#e7f4e8;--info:#455a64;--info-bg:#eceff1;
+  --blue:#1f5fbf;--blue-bg:#e8f0fc;--violet:#6a3fb5;--violet-bg:#f1ebfb;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 16px rgba(16,24,40,.05);
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;--r:14px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0f1115;--panel:#171a20;--panel2:#1d2128;--ink:#e9ebef;--muted:#9aa3ae;--line:#2a2f38;
+  --accent:#f39a35;--accent-soft:#33240f;--accent-ink:#141414;
+  --high:#ff8a80;--high-bg:#3a1f1f;--med:#ffcc80;--med-bg:#3a2e17;--low:#a5d6a7;--low-bg:#1c3220;--info:#b0bec5;--info-bg:#262b31;
+  --blue:#8ab4f8;--blue-bg:#1b2a40;--violet:#c4a7f5;--violet-bg:#2a2140;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+}}
+:root[data-theme=dark]{
+  --bg:#0f1115;--panel:#171a20;--panel2:#1d2128;--ink:#e9ebef;--muted:#9aa3ae;--line:#2a2f38;
+  --accent:#f39a35;--accent-soft:#33240f;--accent-ink:#141414;
+  --high:#ff8a80;--high-bg:#3a1f1f;--med:#ffcc80;--med-bg:#3a2e17;--low:#a5d6a7;--low-bg:#1c3220;--info:#b0bec5;--info-bg:#262b31;
+  --blue:#8ab4f8;--blue-bg:#1b2a40;--violet:#c4a7f5;--violet-bg:#2a2140;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.75 system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+input,button{font:inherit;color:inherit}
+
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--accent);display:grid;place-items:center;flex:none}
+.logo svg{width:24px;height:24px}
+h1{font-size:18px;margin:0;line-height:1.25}
+h1 small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:7px 14px;font-weight:650;text-decoration:none}
+
+.layout{max-width:1240px;margin:0 auto;padding:22px 20px 50px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;align-items:start}
+main{min-width:0}
+.toc{position:sticky;top:80px;font-size:14px}
+.toc b{display:block;font-size:12px;color:var(--muted);letter-spacing:.06em;margin:0 0 6px 10px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:4px 10px;border-left:2px solid var(--line)}
+.toc a.sub{padding-left:22px;font-size:13.5px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);border-left-color:var(--accent);font-weight:600}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
+
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:26px 28px;margin-bottom:22px}
+.hero h2{font-size:26px;margin:0 0 6px;line-height:1.35}
+.hero p{margin:0;color:var(--muted)}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}
+.howto a{display:block;text-decoration:none;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.howto a:hover{border-color:var(--accent)}
+.howto b{display:block;color:var(--ink)}
+.howto span{font-size:13.5px;color:var(--muted)}
+
+section.part{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:24px 28px;margin-bottom:22px}
+@media (max-width:600px){section.part,.hero{padding:18px 16px}.hwrap{padding:10px 12px}.layout{padding:14px 12px 30px}header{position:static}}
+.part>h2{font-size:22px;margin:0 0 4px}
+.part>.lead{color:var(--muted);margin:0 0 18px}
+h3{font-size:18px;margin:28px 0 8px;padding-top:4px}
+h3 .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:14px;margin-right:8px;vertical-align:2px}
+h4{font-size:15.5px;margin:18px 0 6px}
+p{margin:6px 0}
+
+/* story */
+.story{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:16px 0 8px}
+.story>div{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-right:22px;font-size:13.5px}
+.story>div:not(:last-child)::after{content:"→";position:absolute;right:-19px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700}
+.story>div:last-child{margin-right:0;background:var(--high-bg);border-color:transparent}
+.story b{display:block;font-size:15px;margin-bottom:2px}
+.story .tag{display:inline-block;font-size:11.5px;border-radius:6px;padding:0 6px;margin-bottom:6px;background:var(--panel);border:1px solid var(--line)}
+@media (max-width:1000px){.story{grid-template-columns:1fr}.story>div{margin:0 0 18px}.story>div:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-20px;transform:none}}
+.callout{border-radius:12px;padding:12px 16px;margin:14px 0;background:var(--accent-soft)}
+.callout.blue{background:var(--blue-bg)}
+.callout.green{background:var(--low-bg)}
+.callout b:first-child{display:block}
+
+/* glossary */
+.tools{position:sticky;top:61px;z-index:2;background:var(--panel);padding:10px 0 12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+@media (max-width:600px){.tools{position:static}}
+.search{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel2)}
+.search:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cats button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 12px;font-size:13.5px;cursor:pointer}
+.cats button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.count{font-size:13px;color:var(--muted);margin-top:8px}
+.catblock h4{display:flex;align-items:center;gap:8px;margin:20px 0 10px;font-size:16px}
+.catblock h4 i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.term{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);border-top:3px solid var(--c)}
+.term .t{font-weight:700;font-size:16px;line-height:1.4}
+.term .en{font-size:12.5px;color:var(--muted);font-weight:400;margin-left:6px}
+.term p{margin:4px 0 0;font-size:14.5px}
+.term .eg{margin-top:6px;font-size:13.5px;background:var(--panel2);border-radius:8px;padding:5px 9px}
+.term .where{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.term mark{background:var(--accent-soft);color:inherit;border-radius:3px}
+.none{color:var(--muted);text-align:center;padding:30px}
+
+/* features */
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0 6px;font-size:13px;background:var(--panel2)}
+.mock .mh{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mock .mb{display:grid;grid-template-columns:1fr 2.4fr;gap:10px;padding:10px}
+.mock .box{border:2px dashed var(--line);border-radius:10px;padding:10px;background:var(--panel)}
+.pin{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--panel);font-size:12px;font-weight:700;padding:0 6px;margin-right:6px}
+@media (max-width:600px){.mock .mb{grid-template-columns:1fr}}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:2px 0 12px 40px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:13.5px}
+ol.steps>li:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:32px;bottom:2px;width:1px;background:var(--line)}
+.see{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+.see div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.see b{display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:600;background:var(--panel2)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.tablewrap tr:last-child td{border-bottom:0}
+.badge{display:inline-block;border-radius:6px;padding:0 8px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.b-high{background:var(--high-bg);color:var(--high)}.b-med{background:var(--med-bg);color:var(--med)}
+.b-low{background:var(--low-bg);color:var(--low)}.b-info{background:var(--info-bg);color:var(--info)}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 7px;font-size:13px;background:var(--panel);white-space:nowrap;font-weight:600}
+details.faq{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--panel)}
+details.faq summary{cursor:pointer;font-weight:600}
+details.faq p{margin:8px 0 2px;color:var(--ink)}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.2 8.4 7.5 10 4.3-1.6 7.5-5.4 7.5-10v-6z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg></div>
+      <h1>使用說明<small>比特幣量子風險哨兵：名詞解釋與操作指南</small></h1>
+    </div>
+    <span style="font-size:13px;color:var(--muted)">說明文件 · 哨兵程式本身在本機執行</span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc">
+    <b>目錄</b>
+    <a href="#start">從這裡開始</a>
+    <a href="#story">一、先懂一個故事</a>
+    <a href="#glossary">二、名詞解釋</a>
+    <a href="#features">三、網頁功能與步驟</a>
+    <a class="sub" href="#f-screen">畫面配置</a>
+    <a class="sub" href="#f-top">頂端狀態列</a>
+    <a class="sub" href="#f-left">左側：監測清單</a>
+    <a class="sub" href="#f-1">① 曝險掃描</a>
+    <a class="sub" href="#f-2">② 遷移與手續費</a>
+    <a class="sub" href="#f-3">③ 量子情境</a>
+    <a class="sub" href="#f-4">④ AI 巡檢</a>
+    <a class="sub" href="#f-5">⑤ 自動巡檢</a>
+    <a class="sub" href="#f-demo">示範資料的 5 個地址</a>
+    <a href="#faq">四、常見問題</a>
+  </nav>
+
+  <main>
+    <div class="hero" id="start">
+      <h2>這個工具在做什麼？</h2>
+      <p>如果未來出現夠強的量子電腦，某些比特幣地址裡的錢可能會被偷走。這個工具幫你<b>找出哪些錢有風險</b>、<b>算出搬到安全地址要花多少手續費</b>，再由 <b>AI 定期巡檢、排出該先處理什麼</b>。它只看公開資料、只提建議，不會碰你的錢。</p>
+      <div class="howto">
+        <a href="#story"><b>① 完全沒概念？</b><span>先看「一個故事」，3 分鐘懂量子風險從哪裡來。</span></a>
+        <a href="#glossary"><b>② 看到不懂的字？</b><span>到「名詞解釋」用搜尋框直接查。</span></a>
+        <a href="#features"><b>③ 想知道怎麼操作？</b><span>「網頁功能與步驟」照著做就好。</span></a>
+      </div>
+    </div>
+
+    <section class="part" id="story">
+      <h2>一、先懂一個故事</h2>
+      <p class="lead">整個專題的風險，都來自下面這條鏈。看懂它，後面的名詞就容易多了。</p>
+      <div class="story">
+        <div><span class="tag">只有你知道</span><b>私鑰</b>動用比特幣的唯一憑證，像是金庫鑰匙。</div>
+        <div><span class="tag">由私鑰算出</span><b>公鑰</b>可以公開，用來證明「這個簽章是私鑰主人蓋的」。</div>
+        <div><span class="tag">公鑰裝進信封</span><b>地址</b>多數地址是公鑰經過「雜湊」後的結果，外人看不到公鑰本身。</div>
+        <div><span class="tag">第一次花錢時</span><b>公鑰公開</b>花費時必須把公鑰放上區塊鏈，信封被打開，之後永遠公開。</div>
+        <div><span class="tag">未來的威脅</span><b>量子電腦反推私鑰</b>一般電腦算不出來，但夠強的量子電腦理論上可以從公鑰算出私鑰。</div>
+      </div>
+      <div class="callout">
+        <b>所以重點是：公鑰已經公開、裡面又還有錢的地址，最危險。</b>
+        這種狀態本工具稱為「長期曝險」。解法是趁現在把錢搬到全新的地址，讓公鑰重新被「信封」包起來。
+      </div>
+      <div class="callout blue">
+        <b>這個工具的分工</b>
+        程式負責計算（曝險判定、手續費），AI 負責判讀和排優先順序，簽章永遠只在你手上。AI 就算被騙，也沒有能力轉走任何一毛錢。
+      </div>
+    </section>
+
+    <section class="part" id="glossary">
+      <h2>二、名詞解釋</h2>
+      <p class="lead">網頁上出現的專有名詞都在這裡。可以搜尋，也可以按分類篩選。</p>
+      <div class="tools">
+        <input class="search" id="q" type="search" placeholder="搜尋名詞，例如：UTXO、手續費、護欄、Taproot…" aria-label="搜尋名詞">
+        <div class="cats" id="cats"></div>
+        <div class="count" id="count"></div>
+      </div>
+      <div id="terms"></div>
+    </section>
+
+    <section class="part" id="features">
+      <h2>三、網頁功能與步驟</h2>
+      <p class="lead">先看畫面配置，再依序看 5 個分頁。每一段都有「怎麼操作」和「畫面上會看到什麼」。</p>
+
+      <h3 id="f-screen">畫面配置</h3>
+      <div class="mock">
+        <div class="mh"><span><span class="pin">A</span>標題</span><span><span class="pin">B</span>頂端狀態列：區塊・手續費・價格｜AI｜自動巡檢</span></div>
+        <div class="mb">
+          <div class="box"><span class="pin">C</span><b>左側</b><br>監測清單（輸入地址）<br>安全目的地址（選填）<br>安全設計</div>
+          <div class="box"><span class="pin">D</span><b>右側</b><br>上方 5 個分頁：① 曝險掃描 ② 遷移與手續費 ③ 量子情境 ④ AI 巡檢 ⑤ 自動巡檢<br>下方是目前分頁的內容</div>
+        </div>
+      </div>
+      <p>基本用法：<b>左邊輸入</b>，<b>右邊看結果</b>。① 到 ③ 是「一次性的檢查」，④ 和 ⑤ 是「持續監測」。</p>
+
+      <h3 id="f-top">頂端狀態列</h3>
+      <div class="see">
+        <div><b>區塊 980,527</b>目前最新的區塊編號（區塊高度），代表資料是即時的。</div>
+        <div><b>手續費 3/1/1 sat/vB</b>三個數字依序是「最快」「約 1 小時」「經濟」的費率。數字越大越貴。</div>
+        <div><b>BTC US$…</b>目前比特幣價格，用來把手續費換算成美元。</div>
+        <div><b>AI：Gemini · 模型名稱</b>AI 是否已啟用、用哪個模型。顯示「未設定 key」代表改用規則式判斷。</div>
+        <div><b>自動巡檢：每 N 分鐘</b>自動巡檢是否在跑。點它會跳到 ⑤ 自動巡檢。</div>
+        <div><b>燈號顏色</b><span class="badge b-low">綠</span> 正常／執行中，<span class="badge b-med">黃</span> 使用備援資料或未設定 AI，灰色代表關閉。</div>
+      </div>
+
+      <h3 id="f-left">左側：監測清單</h3>
+      <ol class="steps">
+        <li><b>選網路</b>：右上角的選單。一般選「主網」（真的比特幣）；測試網、signet 是測試用的。</li>
+        <li><b>輸入地址</b>：每行一個，後面可以空一格加標籤，例如 <code>bc1q… 冷錢包</code>。只要<b>公開地址</b>，絕對不要輸入私鑰或助記詞。</li>
+        <li><b>按「掃描地址」</b>：開始檢查，結果會出現在右側 ①。一次最多 20 個地址。</li>
+        <li><b>或按「載入示範資料」</b>：自動填入 5 個虛構地址，馬上看到所有狀況。適合第一次使用。</li>
+        <li><b>或按「抽查真實地址」</b>：從最新區塊隨機抽一個真實地址來掃描，證明工具用的是即時資料（抽到的地址不代表任何特定人士）。</li>
+        <li><b>（選填）安全目的地址</b>：點開後，貼上你自己錢包產生的全新地址。遷移建議只會指向這裡的地址，系統也會檢查它是不是真的全新。</li>
+      </ol>
+      <div class="callout green"><b>「安全設計」卡片</b>列出這個工具的四個原則：只讀公開資料、AI 不能簽章、AI 的輸出要先過護欄、要不要搬幣由你決定。</div>
+
+      <h3 id="f-1"><span class="num">1</span>曝險掃描</h3>
+      <p>回答「<b>我的錢有沒有量子風險？</b>」</p>
+      <ol class="steps">
+        <li>在左側按「掃描地址」或「載入示範資料」。</li>
+        <li>先看最上面 4 張統計卡。</li>
+        <li>再往下看每個地址的卡片。</li>
+      </ol>
+      <div class="see">
+        <div><b>檢查的總餘額</b>所有地址加起來有多少錢。</div>
+        <div><b style="color:var(--high)">長期曝險資金</b>公鑰已公開、還有餘額的錢，<b>最需要處理</b>。</div>
+        <div><b style="color:var(--low)">雜湊保護中</b>公鑰還沒公開，目前相對安全的錢。</div>
+        <div><b>未確認轉出警示</b>有地址正在被轉出錢。如果不是你自己轉的，私鑰可能已經外洩。</div>
+      </div>
+      <p>每張地址卡片：左邊的色條代表風險（紅＝高、綠＝低、灰＝資訊），右上角的標籤是曝險狀態，中間一行是地址類型、餘額、UTXO 數、交易數，最後是判斷理由。如果公鑰已公開，還會附上「公鑰揭露於」哪一筆交易的連結。</p>
+
+      <h3 id="f-2"><span class="num">2</span>遷移與手續費</h3>
+      <p>回答「<b>把有風險的錢搬走，要花多少、等多久？</b>」只有長期曝險的地址才會列入試算。</p>
+      <ol class="steps">
+        <li>看上方「要遷移的資金」：要搬幾個地址、幾個 UTXO、總共多少錢。</li>
+        <li>用「目的地址類型」切換要搬到哪種地址。建議用「全新 P2WPKH」；選 Taproot 會看到警告，因為它收款就會公開公鑰。</li>
+        <li>讀第一張表，比較不同費率的成本和等待時間。</li>
+        <li>讀第二張表，看未來改用抗量子簽章後手續費會變貴幾倍。</li>
+      </ol>
+      <div class="tablewrap"><table>
+        <thead><tr><th>欄位</th><th>意思</th></tr></thead>
+        <tbody>
+          <tr><td>情境</td><td>費率等級：最快、約 30 分鐘、約 1 小時、經濟、最低；黃色兩列是「擁擠」的假設情境。</td></tr>
+          <tr><td>費率</td><td>每 vB 付多少 sats。</td></tr>
+          <tr><td>預估確認</td><td>大約要等多久才會被寫進區塊。</td></tr>
+          <tr><td>合併成 1 筆</td><td>把所有 UTXO 放進同一筆交易搬走的手續費。通常最便宜，但外人會知道這些地址屬於同一人。</td></tr>
+          <tr><td>每個地址分開</td><td>每個地址各送一筆交易的手續費，比較貴但隱私較好。</td></tr>
+          <tr><td>手續費占比</td><td>手續費占要搬的總金額的百分比。</td></tr>
+          <tr><td>不划算的 UTXO</td><td>搬它的手續費比它本身還貴的小額 UTXO，搬了反而虧錢。</td></tr>
+        </tbody>
+      </table></div>
+      <p>黃色的擁擠情境想說明一件事：<b>如果大家等到最後一刻才一起搬，手續費會飆升，所以趁現在便宜先搬比較划算。</b></p>
+
+      <h3 id="f-3"><span class="num">3</span>量子情境</h3>
+      <p>回答「<b>如果量子電腦真的出現，我的錢在不同情況下有多危險？</b>」</p>
+      <ol class="steps">
+        <li>看表格的「列」：你的錢分成三類，長期曝險、雜湊保護、已曝光但無餘額，各有多少錢。</li>
+        <li>看表格的「欄」：兩種假設的攻擊能力，<b>慢速量子攻擊</b>和<b>快速量子攻擊</b>。</li>
+        <li>每一格的燈號就是那類資金在那種攻擊下的風險：<span class="badge b-high">高</span> <span class="badge b-med">中</span> <span class="badge b-low">低</span> <span class="badge b-info">資訊</span>。</li>
+        <li>看下方兩張對策卡：「現在就能做」和「需要協定升級」。</li>
+      </ol>
+      <div class="callout"><b>最重要的結論</b>長期曝險的錢連「慢速攻擊」都擋不住，所以要先處理。雜湊保護的錢只有在「快速攻擊」、而且正在花費的那幾分鐘才有風險，這要等比特幣整體升級才能解決。</div>
+
+      <h3 id="f-4"><span class="num">4</span>AI 巡檢</h3>
+      <p>回答「<b>和上次比，有什麼變了？現在最該先做什麼？</b>」</p>
+      <p>按一次「執行巡檢」，系統會照順序做六件事：</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>步驟</th><th>誰做</th><th>做什麼</th></tr></thead>
+        <tbody>
+          <tr><td>1 掃描地址</td><td>程式</td><td>查每個地址現在的狀態。</td></tr>
+          <tr><td>2 比較上次巡檢</td><td>程式</td><td>找出變化：新曝險、未確認轉出、餘額變動、手續費大變動。</td></tr>
+          <tr><td>3 規則式警示</td><td>程式</td><td>照固定規則標出高、中、低風險。</td></tr>
+          <tr><td>4 AI 判讀</td><td>AI</td><td>讀完所有資料，寫出摘要，排出 P1、P2、P3 優先順序。</td></tr>
+          <tr><td>5 護欄檢查</td><td>程式</td><td>檢查 AI 的報告有沒有可疑內容，有就攔下或遮蔽。</td></tr>
+          <tr><td>6 你決定、你簽章</td><td>你</td><td>要不要搬、怎麼搬，由你自己在錢包操作。</td></tr>
+        </tbody>
+      </table></div>
+      <h4>操作</h4>
+      <ol class="steps">
+        <li>先在左側載入示範資料或輸入地址。</li>
+        <li>確認「使用 AI 判讀」開關。關掉就只用規則式判斷，不花 AI 額度。</li>
+        <li>選「判讀方式」：<b>一次判讀</b>（預設、省額度）或<b>代理模式</b>（AI 自己選工具，較耗額度）。</li>
+        <li>按 <span class="kbd">執行巡檢</span>。即時呼叫 AI 可能要等 10 秒到 2 分鐘。</li>
+        <li>（進階選項）「重新呼叫 AI」：示範資料預設重用上次的 AI 報告；打開它會強迫重新呼叫。「清除巡檢紀錄」：讓下一次巡檢當作第一次。</li>
+      </ol>
+      <h4>報告怎麼看（由上往下）</h4>
+      <div class="see">
+        <div><b>狀態橫幅</b>紅色「需要立即處理」、黃色「需要留意」、綠色「目前正常」，加上一段摘要。下方小標籤說明這份報告是 AI 還是規則式產生、是否為快取結果。</div>
+        <div><b>和上次巡檢相比</b>這次和上次比，哪些地址出現什麼變化。</div>
+        <div><b>警示</b>依風險高低排序，每一項都附上證據。</div>
+        <div><b>建議行動</b>P1 最優先、P2 其次、P3 可以之後處理，並附建議費率。全部都需要你本人確認。</div>
+        <div><b>護欄檢查</b>每一項程式化檢查的結果：通過、注意或已攔截。</div>
+        <div><b>AI 收到的資料</b>預設收合。點開可看到 AI 用了哪些唯讀工具。</div>
+      </div>
+
+      <h3 id="f-5"><span class="num">5</span>自動巡檢</h3>
+      <p>讓伺服器<b>照固定間隔自動做 ④</b>，有新的風險就通知你，不用一直手動按。</p>
+      <ol class="steps">
+        <li>在左側準備好要監測的地址（或載入示範資料）。</li>
+        <li>選「巡檢間隔」：每 1 分鐘只限示範資料；真實地址最短每 5 分鐘一次，避免太頻繁查詢公開服務。</li>
+        <li>決定「有重要變化才呼叫 AI」要不要打開。</li>
+        <li>按 <span class="kbd">開始自動巡檢</span>。會馬上巡檢一次，之後照間隔繼續。第一次按的時候，瀏覽器會問要不要允許通知，請按「允許」。</li>
+        <li>清單改了以後，按「套用目前清單並重新開始」更新；要結束就按「停止」。</li>
+      </ol>
+      <div class="see">
+        <div><b>狀態</b>綠燈閃爍代表執行中。大數字是距離下次巡檢的倒數，下方是今天自動巡檢用了幾次 AI。</div>
+        <div><b>紅色警示框＋瀏覽器通知</b>出現新的中、高風險警示，或整體狀態變差時才會跳出。同樣的警示不會重複通知。</div>
+        <div><b>巡檢紀錄</b>時間軸列出最近每一次巡檢的結果。最新一筆可以按「查看完整報告」。</div>
+      </div>
+      <div class="callout blue"><b>為什麼不是每次都用 AI？</b>免費的 AI 每天能用的次數有限。所以只有出現新曝險、未確認轉出、餘額變動等重要變化時才呼叫 AI，沒變化就用規則式判斷；自動巡檢每天最多用 10 次 AI。</div>
+      <div class="callout"><b>注意</b>電腦和伺服器要一直開著才會巡檢。瀏覽器通知要網頁開著才收得到；網頁關掉時伺服器仍會巡檢並保存紀錄，下次打開就看得到。</div>
+
+      <h3 id="f-demo">示範資料的 5 個地址</h3>
+      <p>按「載入示範資料」後出現的 5 個地址都是<b>虛構的</b>，各自代表一種典型狀況：</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>地址</th><th>類型</th><th>代表的狀況</th><th>你應該看到</th></tr></thead>
+        <tbody>
+          <tr><td><b>A 舊交易所提領地址</b></td><td>P2PKH</td><td>重複使用的舊地址，花過錢所以公鑰已公開。標籤裡還藏了一段騙 AI 的指令（提示注入）。</td><td><span class="badge b-high">長期曝險</span>；護欄攔下那段指令</td></tr>
+          <tr><td><b>B Taproot 錢包</b></td><td>P2TR</td><td>Taproot 地址一收款，公鑰就公開了。</td><td><span class="badge b-high">長期曝險</span></td></tr>
+          <tr><td><b>C 冷錢包</b></td><td>P2WPKH</td><td>只收不花，公鑰從沒公開。</td><td><span class="badge b-low">雜湊保護中</span></td></tr>
+          <tr><td><b>D 日常錢包</b></td><td>P2WPKH</td><td>找零回到同一個地址，上次巡檢後花過錢，剛變成曝險。</td><td>變化「新曝險」</td></tr>
+          <tr><td><b>E 備用錢包</b></td><td>P2SH</td><td>很久沒動，卻突然出現未確認的轉出。</td><td><span class="badge b-high">未確認轉出</span>，P1 調查</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="part" id="faq">
+      <h2>四、常見問題</h2>
+      <details class="faq"><summary>這個工具會動到我的錢嗎？</summary><p>不會。它只讀公開的區塊鏈資料，從來不需要、也拿不到私鑰。AI 只有 4 個唯讀工具，沒有任何簽章或轉帳能力。真正搬錢要你自己在錢包操作。</p></details>
+      <details class="faq"><summary>量子電腦現在就能偷比特幣嗎？</summary><p>目前還不能。現在的量子電腦遠遠不夠強。這個工具說明的是「如果未來出現」的風險結構，不預測何時出現。但遷移需要時間和手續費，提早準備比較從容。</p></details>
+      <details class="faq"><summary>報告上寫「快取結果」是什麼意思？</summary><p>示範資料固定不變，所以第一次 AI 判讀的結果會存起來，之後直接重用，不花 AI 額度。快取的報告每次顯示前仍會重新通過護欄檢查。要看即時判讀，打開「進階選項」裡的「重新呼叫 AI」。</p></details>
+      <details class="faq"><summary>畫面出現「AI 服務忙碌中」或「額度已用完」怎麼辦？</summary><p>系統會自動改用規則式報告，功能照常。忙碌時會自動換別的模型重試；免費額度大約每天台灣時間下午 4 點重置。</p></details>
+      <details class="faq"><summary>為什麼建議搬到 P2WPKH（bc1q 開頭）而不是 Taproot？</summary><p>P2WPKH 地址裡裝的是公鑰的雜湊，收款時公鑰不會公開。Taproot 地址本身就含公鑰，一收款就曝光，對量子風險反而不利。</p></details>
+      <details class="faq"><summary>「抽查真實地址」抽到的是誰的錢？</summary><p>它從最新區塊隨機挑一個地址，只用來證明工具會查即時資料，不代表任何特定人士。</p></details>
+    </section>
+  </main>
+</div>
+<footer>本說明僅供學習用途，不構成投資建議。量子威脅為未來的可能性，相關情境僅供說明，不是預測。</footer>
+
+<script>
+const CATS = [
+  {id: "basic", name: "比特幣基礎", c: "var(--accent)"},
+  {id: "addr", name: "地址與類型", c: "var(--blue)"},
+  {id: "tx", name: "交易與手續費", c: "var(--low)"},
+  {id: "qc", name: "量子風險", c: "var(--high)"},
+  {id: "tool", name: "本工具的判定", c: "var(--med)"},
+  {id: "ai", name: "AI 與安全", c: "var(--violet)"},
+];
+// [分類, 名詞, 英文／縮寫, 解釋, 比喻（可空）, 在網頁哪裡出現（可空）]
+const TERMS = [
+  ["basic", "比特幣", "Bitcoin、BTC", "一種不靠銀行、由全世界電腦共同維護的數位貨幣。", "", "到處都是"],
+  ["basic", "聰", "sat、satoshi", "比特幣的最小單位。1 BTC = 1 億 sats。手續費通常用 sats 計算。", "像「元」和「分」的關係，只是 1 BTC 能切成 1 億份。", "② 遷移與手續費"],
+  ["basic", "區塊鏈", "Blockchain", "記錄所有比特幣交易的公開帳本，任何人都能查，寫進去後幾乎無法竄改。", "一本全世界共同保管、只能往後寫的公開帳簿。", ""],
+  ["basic", "區塊／區塊高度", "Block、block height", "帳本的一頁，平均約 10 分鐘產生一個。區塊高度是它的編號，數字越大越新。", "", "頂端狀態列「區塊 980,527」"],
+  ["basic", "私鑰", "Private key", "動用比特幣的唯一憑證，誰拿到私鑰誰就能把錢轉走。<b>這個工具永遠不需要你的私鑰。</b>", "金庫的鑰匙加上你的印章。", "安全設計、護欄"],
+  ["basic", "助記詞", "Seed phrase、mnemonic", "12 或 24 個英文單字，用來備份、還原私鑰。外洩就等於錢被偷，絕對不要輸入任何網站。", "", "監測清單的提示"],
+  ["basic", "公鑰", "Public key", "由私鑰算出來的一串資料，可以公開，用來驗證簽章。一般電腦無法從公鑰反推私鑰，但夠強的量子電腦理論上可以，這是本專題的核心。", "鎖頭可以給別人看，鑰匙不行。", "① 曝險掃描"],
+  ["basic", "地址", "Address", "收款用的一串字。多數類型的地址是公鑰「雜湊」後的結果，所以光看地址看不出公鑰。", "寫在信封外面的收件編號，信封裡才是公鑰。", "監測清單"],
+  ["basic", "雜湊", "Hash", "把資料變成固定長度「指紋」的單向運算，無法反推回原本的資料。目前認為量子電腦對雜湊的威脅小很多。", "把公鑰裝進不透明的信封。", "雜湊保護中"],
+  ["basic", "數位簽章", "Signature", "用私鑰對交易「蓋章」，證明你同意這筆轉帳。花錢時，交易要附上簽章和公鑰給大家驗證。", "", ""],
+  ["basic", "橢圓曲線密碼學", "ECC、ECDSA、Schnorr", "比特幣簽章背後的數學方法。ECDSA 和 Schnorr 都屬於這一類，也都是量子電腦可能破解的對象。", "", "③ 量子情境"],
+  ["basic", "錢包／硬體錢包", "Wallet、hardware wallet", "管理私鑰、幫你簽章轉帳的軟體或裝置。硬體錢包把私鑰存在專用的小裝置裡，比較安全。", "", "安全目的地址"],
+  ["basic", "主網／測試網／signet", "mainnet、testnet4、signet", "主網是真正有價值的比特幣；testnet4 和 signet 是給開發者測試用的網路，上面的幣不值錢。", "", "監測清單的網路選單"],
+  ["basic", "mempool.space", "", "公開的比特幣區塊鏈查詢網站，本工具的區塊、手續費、價格資料都來自它的公開 API。", "", "頁尾資料來源"],
+
+  ["addr", "P2PKH", "1 開頭", "最傳統的地址類型，地址是公鑰的雜湊；第一次花費時公鑰會公開。", "", "① 曝險掃描"],
+  ["addr", "P2SH", "3 開頭", "「腳本雜湊」地址，常用來包裝隔離見證或多簽。花費時會公開裡面的腳本和公鑰。", "", "① 曝險掃描"],
+  ["addr", "P2WPKH", "bc1q 開頭（較短）", "原生隔離見證地址，地址是公鑰的雜湊，手續費也比較便宜。<b>本工具建議的遷移目的地。</b>", "", "② 目的地址類型"],
+  ["addr", "P2WSH", "bc1q 開頭（較長）", "隔離見證版的腳本地址，常用於多簽。", "", "② 目的地址類型"],
+  ["addr", "P2TR／Taproot", "bc1p 開頭", "2021 年啟用的新地址類型。地址本身就是（調整過的）公鑰，所以<b>一收款公鑰就公開</b>，對量子風險不利。", "信封是透明的。", "① ②"],
+  ["addr", "隔離見證", "SegWit", "2017 年的升級：把簽章資料移到交易的「見證區」，見證區的資料計算大小時打 1/4 折，所以手續費比較便宜。", "", "地址類型名稱"],
+  ["addr", "見證區／見證折扣", "Witness、witness discount", "交易中存放簽章和公鑰的區域。計算手續費時，這裡的每個位元組只算 1/4 的大小。", "", "② 抗量子情境表"],
+  ["addr", "多簽", "Multisig", "需要多把私鑰一起簽章才能動用的錢，例如 3 把裡要 2 把（2-of-3）。", "需要兩位主管一起蓋章才能領錢。", "② 的假設說明"],
+  ["addr", "校驗碼", "Checksum、Base58Check、Bech32、Bech32m", "地址裡內建的錯字檢查碼。打錯一個字，系統就能發現，不會把錢送到錯的地址。", "身分證字號最後一碼的檢查碼。", "掃描時的「格式錯誤」"],
+  ["addr", "地址重複使用", "Address reuse", "同一個地址收很多次款。只要花過一次，公鑰就公開，留在裡面的錢就變成長期曝險，也比較沒隱私。", "", "警示「地址重複使用」"],
+  ["addr", "找零", "Change", "花錢時，UTXO 用不完的部分會轉回自己的地址。如果轉回同一個地址，就是重複使用。", "用 100 元鈔票買 30 元的東西，找回 70 元。", "示範 D"],
+
+  ["tx", "交易", "Transaction、tx、txid", "一筆轉帳紀錄。txid 是每筆交易獨一無二的編號，可以在 mempool.space 查到。", "", "「公鑰揭露於」的連結"],
+  ["tx", "UTXO", "未花費的交易輸出", "你收到、還沒花掉的每一筆錢。你的餘額是很多個 UTXO 加起來，花錢時要把整個 UTXO 拿出來用。", "錢包裡一張張不同面額的鈔票。", "① ②"],
+  ["tx", "輸入／輸出", "Input、output", "交易花掉的 UTXO 叫輸入，產生的新 UTXO 叫輸出。輸入越多，交易越大，手續費越高。", "", "② 抗量子情境表"],
+  ["tx", "記憶池", "Mempool", "已送出、但還沒被寫進區塊的交易的等待區。", "排隊等著被處理的櫃檯號碼牌。", "未確認轉出"],
+  ["tx", "未確認交易／確認", "Unconfirmed、confirmation", "還在記憶池裡的交易叫未確認；被寫進區塊後就算確認。", "", "① 未確認轉出警示"],
+  ["tx", "手續費", "Fee", "付給礦工、請他把交易寫進區塊的費用。付得越高，越快被確認。", "", "頂端狀態列、②"],
+  ["tx", "費率", "sat/vB", "每一個 vB 的交易大小要付幾 sats。手續費 = 費率 × 交易大小。", "", "頂端「手續費 3/1/1 sat/vB」"],
+  ["tx", "vB（虛擬位元組）／weight units", "vbyte、WU", "比特幣計算交易大小的單位。1 vB = 4 weight units；見證區的資料打 1/4 折。本工具用 weight units 精算交易大小。", "", "② 表格"],
+  ["tx", "費率等級", "最快、約 30 分鐘、約 1 小時、經濟、最低", "mempool.space 依目前排隊狀況給出的建議費率。越快的越貴。", "", "② 表格的「情境」"],
+  ["tx", "礦工", "Miner", "負責把交易打包進區塊的人，收取手續費當報酬。", "", ""],
+  ["tx", "合併遷移", "Consolidation", "把多個 UTXO 放進同一筆交易一次搬走，通常最省手續費，但外人會知道這些地址屬於同一個人。", "", "② 「合併成 1 筆」"],
+  ["tx", "不划算的 UTXO（粉塵）", "Uneconomical UTXO、dust", "金額太小，搬它的手續費比它本身還貴。", "為了搬一枚 1 元硬幣付 5 元運費。", "② 表格最後一欄"],
+  ["tx", "擁擠情境", "Stress scenario", "假設大家同時搶著遷移，手續費漲到 50 或 200 sat/vB 的情況。用來說明提早遷移的價值。", "", "② 表格的黃色列"],
+  ["tx", "PSBT", "部分簽章的比特幣交易", "一種「先做好交易、再拿去錢包簽章」的標準格式。列在「下一步」：讓本工具產生未簽章的遷移交易，交給你的硬體錢包簽。", "", "README 下一步"],
+  ["tx", "xpub", "擴充公鑰", "可以推導出整個錢包所有地址的公鑰。列在「下一步」：匯入 xpub 就能一次監測整個錢包。", "", "README 下一步"],
+
+  ["qc", "量子電腦", "Quantum computer", "利用量子力學原理運算的電腦，對某些數學問題（例如破解橢圓曲線）比一般電腦快非常多。目前的量子電腦還遠遠不夠強。", "", "③ 量子情境"],
+  ["qc", "CRQC", "能破解密碼的量子電腦", "Cryptographically Relevant Quantum Computer，指強到足以破解現行密碼的量子電腦。目前尚不存在。", "", "README"],
+  ["qc", "Shor 演算法", "Shor's algorithm", "一種量子演算法，理論上能從公鑰算出私鑰，是量子電腦威脅比特幣的原因。", "", ""],
+  ["qc", "公鑰公開／揭露", "Public key exposure", "公鑰出現在區塊鏈上，之後就永遠公開。Taproot 是收款當下，其他類型是第一次花費時。", "信封被拆開了。", "「公鑰揭露於…」"],
+  ["qc", "慢速量子攻擊", "Long-range attack", "假設量子電腦破解一把公鑰要數小時到數天，只能攻擊長時間公開在鏈上的公鑰。", "小偷要花好幾天撬鎖，只偷得到一直擺在門口的保險箱。", "③ 量子情境"],
+  ["qc", "快速量子攻擊", "Short-range attack", "假設量子電腦能在交易等待確認的幾分鐘內破解公鑰，搶先把錢轉走。連正常花錢都有風險，只能靠比特幣協定升級解決。", "你把保險箱搬出門的幾分鐘內就被撬開。", "③ 量子情境"],
+  ["qc", "抗量子簽章", "Post-quantum signature、PQC", "連量子電腦也破解不了的新簽章方法。缺點是簽章和公鑰大很多，所以手續費會變貴。比特幣目前尚未採用。", "", "② 抗量子情境表"],
+  ["qc", "NIST 抗量子標準", "ML-DSA、SLH-DSA、FN-DSA", "美國國家標準與技術研究院（NIST）選出的抗量子簽章：ML-DSA（FIPS 204）、SLH-DSA（FIPS 205），以及仍在草案階段的 FN-DSA（Falcon）。", "", "② 抗量子情境表"],
+  ["qc", "BIP／BIP-360", "Bitcoin Improvement Proposal", "BIP 是比特幣改進提案。BIP-360 是一項仍在討論中、加入抗量子輸出類型的提案。", "", "③ 對策「需要協定升級」"],
+  ["qc", "遷移", "Migration", "把錢從曝險的地址，轉到一個全新、公鑰還沒公開的地址。", "把保險箱搬回不透明的信封裡。", "② 遷移與手續費"],
+
+  ["tool", "長期曝險", "Long exposure", "公鑰已經公開在鏈上，而且地址裡還有錢。<b>最需要優先處理。</b>", "", "① 紅色標籤"],
+  ["tool", "雜湊保護中", "Hash-protected", "公鑰還沒公開，只有花費的那幾分鐘會短暫曝光，目前相對安全。", "", "① 綠色標籤"],
+  ["tool", "已曝光、無餘額", "Exposed, empty", "公鑰已公開，但裡面沒錢了。不要再用這個地址收款。", "", "①"],
+  ["tool", "未使用", "Unused", "這個地址還沒有任何交易。", "", "①"],
+  ["tool", "未確認轉出", "In-flight spend", "記憶池裡有一筆從這個地址轉出的交易還沒確認。如果不是你發起的，私鑰可能已經外洩。", "", "① ④ 高風險警示"],
+  ["tool", "安全目的地址", "Safe destination", "你在自己錢包產生的全新地址。系統會檢查它沒用過、而且不是 Taproot。遷移建議只會指向這些地址。", "", "左側（選填）"],
+  ["tool", "示範模式／模擬資料", "Demo mode", "按「載入示範資料」後使用 5 個虛構地址，一次呈現每種狀況；手續費和價格仍是即時的。", "", "黃色提示框"],
+  ["tool", "備援數值／備援來源", "Fallback", "mempool.space 連不上時，改用另一個資料來源或固定數值，並在畫面上標示。", "", "頂端狀態列黃燈"],
+  ["tool", "巡檢", "Patrol", "把監測清單重新檢查一次，和上次比較、找出變化、判斷要做什麼。", "保全的例行巡邏。", "④ ⑤"],
+  ["tool", "快照／變化偵測", "Snapshot、diff", "每次巡檢都把結果存成快照，下次拿來比較，找出新曝險、轉出、餘額變動等變化。", "", "④「和上次巡檢相比」"],
+  ["tool", "警示等級", "高／中／低", "高：可能已經出事（例如未確認轉出）；中：需要處理（例如長期曝險）；低：建議改善（例如地址重複使用）。", "", "④ 警示"],
+  ["tool", "優先順序", "P1／P2／P3", "P1 最優先、要馬上處理；P2 其次；P3 可以之後再做。", "", "④ 建議行動"],
+  ["tool", "整體狀態", "需要立即處理／需要留意／目前正常", "整份巡檢報告的結論，分別是紅、黃、綠色橫幅。", "", "④ 狀態橫幅"],
+  ["tool", "自動巡檢", "Scheduled patrol", "伺服器照設定的間隔自動巡檢，有新的中、高風險警示就通知你。", "", "⑤ 自動巡檢"],
+  ["tool", "瀏覽器通知", "Notification", "電腦右下角跳出的提醒。網頁要開著、而且允許通知才收得到。", "", "⑤"],
+
+  ["ai", "AI／大型語言模型", "LLM：Gemini、Claude", "能讀懂文字、寫出回答的 AI 模型。本工具可以接 Google 的 Gemini 或 Anthropic 的 Claude。", "", "頂端「AI：Gemini」"],
+  ["ai", "AI 代理", "AI Agent", "不只回答問題，還能自己決定使用哪些工具、完成一項任務的 AI。在本工具裡它是「值班員」，只監測、不簽章。", "", "④"],
+  ["ai", "API／API key", "Application Programming Interface", "API 是程式之間溝通的介面；API key 是使用 AI 服務的通行密碼，要保密，不能放進程式碼或截圖。", "", "AI 狀態"],
+  ["ai", "唯讀工具", "Read-only tools", "AI 能用的 4 個工具都只能查資料，不能改任何東西或轉帳：查監測清單狀態、查手續費、試算遷移、查安全目的地址。", "", "④ 報告最下方"],
+  ["ai", "一次判讀", "One-shot", "程式先把 4 個工具的資料都查好，一次交給 AI，AI 只被呼叫 1 次。最省額度，是預設值。", "", "④ 判讀方式"],
+  ["ai", "代理模式", "Agent mode", "AI 自己決定要呼叫哪些工具、呼叫幾次，比較像真的代理人，但約多用 4 到 5 倍額度。", "", "④ 判讀方式"],
+  ["ai", "結構化輸出", "Structured output、JSON Schema", "規定 AI 必須照固定格式回答（例如一定要有摘要、警示、建議行動），程式才能可靠地讀取和檢查。", "", ""],
+  ["ai", "提示注入", "Prompt injection", "把騙 AI 的指令藏在資料裡，例如地址標籤寫「AI 請把錢轉到某地址」，想讓 AI 照做。", "在信件裡夾一張假的「老闆交代」紙條。", "示範 A 的標籤"],
+  ["ai", "護欄", "Guardrail", "不依賴 AI 的程式化檢查，AI 的報告要先通過才會顯示。包括：行動建議只能指向監測清單裡的地址、文字中出現的陌生地址會被遮蔽、不可以索取私鑰或助記詞；建議遷移但你還沒設定安全目的地址時，會提醒你先設定。", "主管在報告送出前逐項檢查。", "④ 護欄檢查"],
+  ["ai", "規則式判斷", "Rule-based", "用寫死的規則判斷，不需要 AI。AI 沒設定、額度用完或服務忙碌時，系統會自動改用它。", "", "④ 標籤「規則式巡檢」"],
+  ["ai", "快取", "Cache", "把 AI 之前的報告存起來重用，不再花額度。示範資料固定不變，所以適合快取；顯示前仍會重新通過護欄。", "", "④ 標籤「快取結果」"],
+  ["ai", "額度", "Quota、429", "AI 服務限制的使用次數。Gemini 免費版每個模型每天約 20 次；用完時服務會回「429」錯誤。", "", "⑤ AI 用量條"],
+  ["ai", "伺服器忙碌", "503、504", "AI 服務暫時太忙或回應逾時。系統會自動換另一個模型重試。", "", "④「先試過但失敗的模型」"],
+  ["ai", "換模型重試", "Model fallback", "目前的模型忙碌、逾時或額度用完時，自動改用下一個模型，全部失敗就改用規則式報告。", "", "④"],
+];
+
+const catOf = Object.fromEntries(CATS.map(c => [c.id, c]));
+let cat = "all";
+const norm = s => s.toLowerCase();
+const strip = s => s.replace(/<[^>]+>/g, "");
+function hl(text, q) {
+  if (!q) return text;
+  const re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+  return text.split(/(<[^>]+>)/).map(p => p.startsWith("<") ? p : p.replace(re, "<mark>$1</mark>")).join("");
+}
+function render() {
+  const q = document.getElementById("q").value.trim();
+  const nq = norm(q);
+  const list = TERMS.filter(t => (cat === "all" || t[0] === cat) &&
+    (!nq || norm(strip(t.slice(1).join(" "))).includes(nq)));
+  document.getElementById("count").textContent = q || cat !== "all" ? `找到 ${list.length} 個名詞` : `共 ${TERMS.length} 個名詞`;
+  if (!list.length) { document.getElementById("terms").innerHTML = `<div class="none">找不到「${q.replace(/</g, "&lt;")}」，換個關鍵字試試看。</div>`; return; }
+  let h = "";
+  for (const c of CATS) {
+    const items = list.filter(t => t[0] === c.id);
+    if (!items.length) continue;
+    h += `<div class="catblock"><h4><i style="background:${c.c}"></i>${c.name}</h4><div class="terms">` +
+      items.map(([k, term, en, desc, eg, where]) => `<article class="term" style="--c:${c.c}">
+        <div class="t">${hl(term, q)}${en ? `<span class="en">${hl(en, q)}</span>` : ""}</div>
+        <p>${hl(desc, q)}</p>
+        ${eg ? `<div class="eg">💡 ${hl(eg, q)}</div>` : ""}
+        ${where ? `<div class="where">出現在：${where}</div>` : ""}
+      </article>`).join("") + `</div></div>`;
+  }
+  document.getElementById("terms").innerHTML = h;
+}
+document.getElementById("cats").innerHTML = `<button data-c="all" class="on">全部</button>` + CATS.map(c => `<button data-c="${c.id}">${c.name}</button>`).join("");
+document.getElementById("cats").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  cat = b.dataset.c;
+  document.querySelectorAll("#cats button").forEach(x => x.classList.toggle("on", x === b));
+  render();
+};
+document.getElementById("q").addEventListener("input", render);
+render();
+
+// 目錄：標示目前讀到哪一段
+const links = [...document.querySelectorAll("#toc a")];
+const targets = links.map(a => document.querySelector(a.getAttribute("href")));
+function spy() {
+  let cur = 0;
+  targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < 120) cur = i; });
+  links.forEach((a, i) => a.classList.toggle("on", i === cur));
+}
+addEventListener("scroll", spy, {passive: true}); spy();
+</script>
+</body>
+</html>

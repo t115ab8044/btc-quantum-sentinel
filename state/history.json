@@ -1,0 +1,20 @@
+{
+ "mainnet": {
+  "time": 1796781919,
+  "fees": {
+   "fastestFee": 3,
+   "halfHourFee": 3,
+   "hourFee": 2,
+   "economyFee": 1,
+   "minimumFee": 1
+  },
+  "rows": {
+   "bc1q9ls6k97p26nl7mc3dfxtm99lejh3223ct8rdn4dkhgwpk8xdv4asqpgl0z": {
+    "exposure": "long",
+    "balance": 310575,
+    "in_flight": true,
+    "pending_out": 310575
+   }
+  }
+ }
+}
