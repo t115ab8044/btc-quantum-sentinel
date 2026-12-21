@@ -3,7 +3,7 @@
 執行：.venv/bin/python scripts/build_docs.py
 
 產出（都在 deliverables/）：
-- src/presentation.html、成果簡報.pdf          16:9 簡報，16 頁，每頁 1280x720（含附錄分工表與 AI 工具使用說明）
+- src/presentation.html、成果簡報.pdf          16:9 簡報，17 頁，每頁 1280x720（含獨立影片頁與附錄分工表／AI 使用說明）
 - src/ai_usage.html、AI工具使用說明.pdf        由 AI工具使用說明.md 轉成 A4 PDF
 - src/qa_prep.html、QA問答準備.pdf             由 QA問答準備.md 轉成 A4 PDF（同一套樣式，每題一張卡片）
 - 組員名單與分工表_範本.md／.pdf               保留 [待填] 欄位的範本
@@ -53,7 +53,7 @@ GUIDE_URL = "https://claude.ai/artifact/CXveYjdQC6kZMHn4sQKYHB"
 REPO_URL = "https://github.com/t115ab8044/btc-quantum-sentinel"
 VIDEO_URL = "https://youtu.be/DBF-fBjRwUI"
 RUN_CMD = "python -m uvicorn app:app --port 8770"
-TOTAL = 16
+TOTAL = 17
 FONT = '"Microsoft JhengHei","Segoe UI Emoji",sans-serif'
 
 TODO = "[待填"
@@ -121,7 +121,7 @@ DEFAULT_ROLES = [
     {
         "name": "[待填：組員姓名]",
         "student_id": "[待填：學號]",
-        "tasks": "成果簡報 PDF（16 頁設計與圖表）、展示影片錄製與字幕／分鏡口播稿、AI 工具使用說明、組員名單與分工表彙整、現場展示控場",
+        "tasks": "成果簡報 PDF（17 頁設計與圖表）、展示影片錄製與字幕／分鏡口播稿、AI 工具使用說明、組員名單與分工表彙整、現場展示控場",
         "contribution": "[待填：貢獻比例 %]",
         "highlights": "說明 6 步實機展示流程（含 1 分鐘兩輪自動巡檢去重與主網真實地址抽查）、AI 協作揭露內容與現場異常備援流程",
     },
@@ -135,7 +135,7 @@ DEFAULT_ROLES = [
     {
         "name": "[待填：組員姓名]",
         "student_id": "[待填：學號]",
-        "tasks": "口頭報告後半場（簡報 P7–P14）、實測驗收網頁 5 分頁與使用說明、查核系統限制揭露、統整 QA 問答演練",
+        "tasks": "口頭報告後半場（簡報 P7–P15）、實測驗收網頁 5 分頁與使用說明、查核系統限制揭露、統整 QA 問答演練",
         "contribution": "[待填：貢獻比例 %]",
         "highlights": "主講實機介面展示（曝險、手續費與抗量子、AI 巡檢與護欄、自動巡檢與抽查）、AI 協作驗證實例、8 項指標、已知限制與未來發展",
     },
@@ -463,7 +463,7 @@ def build_deck(team: dict) -> str:
                    '<div class="banner"><b>定位：監測與防禦工具，而非持有私鑰的自主簽章者。</b>'
                    "AI 代理只有唯讀工具，沒有簽章、廣播或轉帳的能力；要不要搬幣，永遠由使用者本人決定、本人簽章。</div>"
                    f'<div class="kpis">{kpi_html}</div>'
-                   '<div class="small">數據來源：README 主要成果、results/eval_landscape.md、results/eval_report.md、results/eval_ai.md（詳見第 12 頁）。</div></div>'))
+                   '<div class="small">數據來源：README 主要成果、results/eval_landscape.md、results/eval_report.md、results/eval_ai.md（詳見第 13 頁）。</div></div>'))
 
     # P3 使用者與痛點
     pains = [["看不到自己的量子曝險", "錢包 App 只顯示餘額；區塊鏈瀏覽器查交易；新聞提供全網統計",
@@ -567,7 +567,53 @@ def build_deck(team: dict) -> str:
                        "P2WPKH・餘額 139.89527239 BTC（約 <b>139.9 BTC</b>）・59 個 UTXO，判定「長期曝險」",
                        "主要來源連不上時自動切到備援來源 blockstream.info，並在右上角標示"])))
 
-    # P11 AI 協作
+    # P11 獨立實機展示影片頁
+    chapters = [
+        ("0:04", "步驟 1｜曝險掃描", "載入 5 種示範地址，找出 42.9% 長期曝險與未確認轉出"),
+        ("0:31", "步驟 2｜遷移與手續費", "比較即時與擁擠費率、切換 Taproot 觸發警告、查看抗量子倍數"),
+        ("0:55", "步驟 3｜量子情境", "慢速／快速量子攻擊風險矩陣與兩類對策"),
+        ("1:05", "步驟 4｜AI 巡檢與護欄", "變化偵測、P1/P2/P3 建議、識破提示注入與 4 項唯讀工具"),
+        ("1:43", "步驟 5｜自動巡檢兩輪", "1 分鐘排程第 1 輪通知，真實等候第 2 輪驗證去重不重複打擾"),
+        ("2:17", "步驟 6｜主網即時抽查", "隨機抽查最新區塊 980,652 真實地址，展示斷路器自動切換備援"),
+    ]
+    ch_html = "".join(
+        f'<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #eceef2">'
+        f'<span class="badge b-brand" style="min-width:44px;text-align:center;margin-top:2px">{t}</span>'
+        f'<div><div style="font-size:13.5px;line-height:19px;font-weight:700;color:#14161b">{name}</div>'
+        f'<div style="font-size:12.5px;line-height:17px;color:#5a6170">{desc}</div></div></div>'
+        for t, name, desc in chapters
+    )
+    play_svg = ('<svg viewBox="0 0 80 80" width="76" height="76" role="img" aria-label="播放影片">'
+                '<circle cx="40" cy="40" r="38" fill="#e8780a" fill-opacity="0.94" stroke="#fff" stroke-width="3"/>'
+                '<polygon points="33,24 60,40 33,56" fill="#fff"/></svg>')
+    player_card = (
+        f'<a href="{VIDEO_URL}" style="display:block;position:relative;border-radius:14px;overflow:hidden;'
+        'border:2px solid #2b303a;background:#14161b;height:392px;text-decoration:none">'
+        '<img src="assets/01_scan.png" alt="實機展示影片預覽" '
+        'style="width:100%;height:100%;object-fit:cover;object-position:top;opacity:0.48;display:block">'
+        '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,22,27,.45) 0%,rgba(20,22,27,.25) 45%,rgba(20,22,27,.88) 100%)"></div>'
+        '<div style="position:absolute;top:16px;left:18px;display:flex;gap:8px;align-items:center">'
+        '<span style="background:#e8780a;color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px">YouTube 實機展示</span>'
+        '<span style="background:rgba(20,22,27,.78);color:#f4f1ec;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid #3c4250">2:47・字幕語音版</span></div>'
+        f'<div style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%)">{play_svg}</div>'
+        '<div style="position:absolute;left:18px;right:18px;bottom:16px">'
+        '<div style="color:#fff;font-size:18px;font-weight:700;line-height:24px">比特幣量子風險哨兵（PoC）— 6 步實機操作展示</div>'
+        '<div style="margin-top:8px;height:4px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden">'
+        '<div style="width:28%;height:100%;background:#e8780a"></div></div>'
+        '<div style="display:flex;justify-content:space-between;color:#d9d4cb;font-size:12px;margin-top:6px">'
+        '<span>點擊畫面直接開啟 YouTube 播放</span><span>1600 × 900・30fps・02:47</span></div></div></a>'
+    )
+    s.append(slide(11, "實機展示影片", "完整 6 步實機操作展示（YouTube）",
+                   "全程實機操作本機伺服器，完整走過 README 第 5 節全部 6 個展示步驟（含真實等候 1 分鐘第 2 輪自動巡檢去重驗證）。",
+                   f'<div class="col" style="flex:0 0 656px;gap:14px">{player_card}'
+                   f'<div class="banner" style="padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px">'
+                   f'<div><b>YouTube 影片連結</b><div class="small" style="color:#c8cdd8;margin-top:2px">附繁體中文字幕與語音解說，現場網路異常時亦可作為即時備援</div></div>'
+                   f'<a href="{VIDEO_URL}" style="background:#e8780a;color:#fff;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;text-decoration:none;white-space:nowrap">{VIDEO_URL}</a>'
+                   '</div></div>'
+                   f'<div class="col"><div class="card" style="flex:1;padding:12px 16px"><h3>6 步影片章節導覽（總長 2:47）</h3>'
+                   f'<div>{ch_html}</div></div></div>'))
+
+    # P12 AI 協作
     stages = ["定義問題", "鏈上資料層", "確定性核心", "AI 代理與護欄", "巡檢與網頁", "評估與強化", "第二家 AI 與額度", "自動巡檢", "介面與說明"]
     stage_html = "".join(f'<span class="badge {"b-brand" if i >= 4 else "b-info"}" style="margin:3px 4px 0 0;font-size:12.5px;line-height:22px">{i}. {t}</span>'
                          for i, t in enumerate(stages, 1))
@@ -579,7 +625,7 @@ def build_deck(team: dict) -> str:
     case_html = "".join(f'<div class="card" style="padding:8px 14px"><h3 style="font-size:14.5px;line-height:20px;margin-bottom:2px">'
                         f'<span class="badge b-high" style="margin-right:6px">實例 {i}</span>{t}</h3>'
                         f'<p style="font-size:12.5px;line-height:18px">{d}</p></div>' for i, (t, d) in enumerate(cases, 1))
-    s.append(slide(11, "AI 協作開發過程", "AI 協作開發過程與驗證實例", "",
+    s.append(slide(12, "AI 協作開發過程", "AI 協作開發過程與驗證實例", "",
                    '<div class="col" style="flex:0 0 468px">'
                    '<div class="card"><h3>人機分工</h3>'
                    "<p><b>人：</b>選題、決定產品定位（代理只監測不簽章）、決定哪些數字必須由程式計算、驗收每個畫面、提出修改需求。</p>"
@@ -594,7 +640,7 @@ def build_deck(team: dict) -> str:
                    f'<div class="col" style="gap:8px"><div style="font-size:15px;line-height:20px;font-weight:700">5 個真實的抓錯與修正實例'
                    f'<span class="small" style="font-weight:400">　完整 11 例見〈AI工具使用說明〉</span></div>{case_html}</div>'))
 
-    # P12 指標
+    # P13 指標
     metrics = [["地址類型辨識準確率", "<b>100%</b>", "330 個真實主網地址"],
                ["錯字地址攔截率", "<b>100%</b>", "330 個改錯一字的地址"],
                ["交易大小估算平均誤差", "<b>0.11%</b>（粗估公式 60.4%）", "149 筆真實交易；最大誤差 0.61%"],
@@ -603,7 +649,7 @@ def build_deck(team: dict) -> str:
                ["每個地址掃描時間", "約 0.2 秒（API 限流時約 8 秒）", "—"],
                ["AI 代理任務完成率", "<b>3/3</b>（一次判讀，Gemini 3.5／3.6 Flash）", "示範情境 3 次；平均約 2 分鐘"],
                ["自動巡檢邏輯測試", "<b>21/21</b> 通過", "觸發條件、每日上限、通知去重等（模擬 AI）"]]
-    s.append(slide(12, "可量測指標與限制", "可量測指標與評估結果",
+    s.append(slide(13, "可量測指標與限制", "可量測指標與評估結果",
                    "鏈上指標為 2026-12-09、AI 代理指標為 2026-12-17 的結果；執行 <code>python eval.py</code> 會用最新主網區塊重新量測。",
                    '<div class="col" style="flex:0 0 716px">' + table(["指標", "結果", "樣本"], metrics, ["30%", "36%", "34%"]) + "</div>"
                    '<div class="col"><div class="card"><h3>對照組：交易大小估算誤差</h3>' + chart_error() +
@@ -612,7 +658,7 @@ def build_deck(team: dict) -> str:
                    "<b>尚未實測「節省使用者時間」</b>。後續可以請使用者用 mempool.space 手動判斷 5 個地址是否曝光，和本工具比較花費時間與正確率。"
                    "AI 代理只有 3 次樣本、一個示範情境。</div></div>"))
 
-    # P13 資料來源與限制
+    # P14 資料來源與限制
     sources = [["地址餘額、交易、UTXO", "blockstream.info（優先）、mempool.space（備援）公開 API", '<span class="badge b-ok">真實主網</span>'],
                ["建議手續費、記憶池預測區塊", "mempool.space；無法使用時改用 blockstream.info", '<span class="badge b-info">即時</span>'],
                ["BTC 價格", "mempool.space <code>/v1/prices</code>；備援時只顯示 sats", '<span class="badge b-info">即時</span>'],
@@ -627,20 +673,20 @@ def build_deck(team: dict) -> str:
               ("公開 API 與隱私", "一次最多 20 個地址；查詢會讓第三方 API 知道你關心哪些地址。正式產品應自架節點。"),
               ("AI 免費額度與樣本數", "每個模型每天約 20 次呼叫，常回 503/504；完成率只有 3 次樣本，Claude 版沒有 key、尚未實測。")]
     lim_html = "".join(f'<li style="margin-top:12px"><b>{t}：</b>{d}</li>' for t, d in limits)
-    s.append(slide(13, "資料來源標示與限制", "資料來源標示與系統限制", "",
+    s.append(slide(14, "資料來源標示與限制", "資料來源標示與系統限制", "",
                    '<div class="col" style="flex:0 0 640px"><div style="font-size:15px;line-height:20px;font-weight:700">資料來源與性質對照表</div>'
                    + table(["資料", "來源", "性質"], sources, ["30%", "52%", "18%"]) + "</div>"
                    '<div class="col"><div style="font-size:15px;line-height:20px;font-weight:700">已知限制與風險誠實揭露</div>'
                    f'<div class="card" style="flex:1"><ul style="margin-top:-4px">{lim_html}</ul></div></div>'))
 
-    # P14 未來發展
+    # P15 未來發展與操作資源
     future = [("xpub 匯入", "支援匯入 xpub，自動推導整個錢包的地址。"),
               ("未簽章 PSBT", "產生未簽章的 PSBT，讓使用者直接用硬體錢包簽章遷移。"),
               ("LINE／Email 推播", "通知目前只有瀏覽器通知；下一步推播到 LINE、Email，網頁關掉也收得到。"),
               ("追蹤 BIP-360", "追蹤抗量子提案的進度，在有可用的抗量子輸出類型時提供遷移指引。")]
     fut_html = "".join(f'<div class="card" style="flex:1"><h3><span class="badge b-brand" style="margin-right:6px">{i}</span>{t}</h3><p>{d}</p></div>'
                        for i, (t, d) in enumerate(future, 1))
-    s.append(slide(14, "未來發展", "未來發展與操作資源", "",
+    s.append(slide(15, "未來發展", "未來發展與操作資源", "",
                    f'<div class="col" style="gap:16px"><div style="display:flex;gap:14px">{fut_html}</div>'
                    '<div style="display:flex;gap:14px">'
                    '<div class="card" style="flex:1"><h3>程式碼與本機啟動</h3>'
@@ -653,12 +699,12 @@ def build_deck(team: dict) -> str:
                    f'<p style="margin-top:6px;background:#fdebd6;border-radius:8px;padding:8px 11px;font-size:12px;word-break:break-all"><a href="{GUIDE_URL}" style="color:#b45c00;font-weight:700;text-decoration:none">{GUIDE_URL}</a></p>'
                    '<p style="margin-top:8px;font-size:13px">專案內另附 <code>static/guide.html</code>（使用說明）與 <code>static/manual.html</code>（操作說明）。</p></div>'
                    '<div class="card" style="flex:1"><h3>實機展示影片（YouTube）</h3>'
-                   "<p><b>2:47</b> 完整走過 6 步展示流程（字幕語音版）：曝險掃描 → 遷移手續費 → 量子情境 → AI 巡檢 → 自動巡檢 → 抽查真實地址。</p>"
+                   "<p><b>2:47</b> 完整走過 6 步展示流程（字幕語音版），詳見第 11 頁章節導覽。</p>"
                    f'<p style="margin-top:6px;background:#fdebd6;border-radius:8px;padding:8px 11px;font-size:13px"><a href="{VIDEO_URL}" style="color:#b45c00;font-weight:700;text-decoration:none">{VIDEO_URL}</a></p>'
                    '<p style="margin-top:6px;font-size:13px">另附字幕 <code>展示影片.srt</code> 與 <code>展示影片腳本與講稿.md</code>。</p></div></div>'
                    '<div class="banner" style="text-align:center"><b>只監測、不簽章：</b>找出曝險、試算成本、AI 巡檢，要不要搬幣永遠由你決定。</div></div>'))
 
-    # P15 共同繳交附錄（一）：組員名單與分工表
+    # P16 共同繳交附錄（一）：組員名單與分工表
     roster = team["members"] if team["members"] else DEFAULT_ROLES
     team_rows = [
         [
@@ -671,21 +717,15 @@ def build_deck(team: dict) -> str:
         ]
         for i, m in enumerate(roster, 1)
     ]
-    if len(team["members"]) == 4:
-        m1, m2, m3, m4 = (html.escape(m["name"]) for m in team["members"])
-        stage_note = (f"<b>現場報告與 QA 聯防：</b>{m3}（前半場 P1–P6）→ {m4}（後半場 P7–P14）｜"
-                      f"{m2}（簡報與展示影片控場）｜{m1}（程式核心與硬核 QA 後援）")
-    else:
-        stage_note = "<b>組員確認：</b>全體組員共同確認分工與貢獻比例（合計 100%），並共同負責查核文獻、數據、引用與程式結果。"
-    s.append(slide(15, "共同繳交附錄（一）", "組員名單與分工表",
+    s.append(slide(16, "共同繳交附錄（一）", "組員名單與分工表",
                    f"組別：<b>{html.escape(team['group'])}</b>　｜　日期：<b>{html.escape(team['date'])}</b>　｜　"
                    "全體組員共同確認以下分工與貢獻比例（合計 100%），並共同負責查核所有文獻、數據、引用與程式結果。",
                    '<div class="col" style="gap:14px">'
                    + table(["#", "組員姓名", "系級／學號", "負責項目", "比例", "口頭報告可說明之核心成果"],
                            team_rows, ["3%", "9%", "16%", "33%", "6%", "33%"])
-                   + f'<div class="banner" style="padding:11px 18px;font-size:14px">{stage_note}</div></div>'))
+                   + "</div>"))
 
-    # P16 共同繳交附錄（二）：AI 工具使用說明與查核聲明
+    # P17 共同繳交附錄（二）：AI 工具使用說明與查核聲明
     ai_rows = [
         ["開發協作", "Claude Code（Claude Opus 5.5）",
          "寫程式、設計評估方法、查 API 格式、提出設計選項、執行測試",
@@ -695,9 +735,9 @@ def build_deck(team: dict) -> str:
          "僅 4 項唯讀工具；輸出先經不依賴 AI 之程式化護欄；示範情境實測完成率 3/3"],
         ["文件與展示產出", "Google Antigravity ＋ Claude Code CLI",
          "輔助實機展示錄影與字幕、擷取實機截圖、建置簡報與文件 PDF、撰寫交付測試",
-         "所有數字逐項核對 README、results/ 與實機截圖；影片逐格、簡報 16 頁 0 溢出、72 項 pytest 通過"],
+         "所有數字逐項核對 README、results/ 與實機截圖；影片逐格、簡報 17 頁 0 溢出、73 項 pytest 通過"],
     ]
-    s.append(slide(16, "共同繳交附錄（二）", "AI 工具使用說明與查核聲明",
+    s.append(slide(17, "共同繳交附錄（二）", "AI 工具使用說明與查核聲明",
                    "課程要求：「方向皆可使用 AI 協助，但須揭露用途。所有文獻、數據、引用與程式結果，均由各組負責查核。」",
                    '<div class="col" style="gap:14px">'
                    + table(["階段", "使用的 AI 工具", "用途", "人工查核方式"], ai_rows, ["15%", "22%", "30%", "33%"])

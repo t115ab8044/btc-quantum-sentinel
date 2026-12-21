@@ -238,11 +238,11 @@ def deck():
 
 def test_deck_pages(deck):
     reader, pages = deck
-    assert len(reader.pages) == 16
+    assert len(reader.pages) == 17
     for i, page in enumerate(reader.pages, 1):
         # 1280x720 CSS px = 960x540 pt
         assert abs(float(page.mediabox.width) - 960) < 0.5 and abs(float(page.mediabox.height) - 540) < 0.5, f"第 {i} 頁尺寸不對"
-        assert pages[i - 1].endswith(f"{i}/16"), f"第 {i} 頁缺頁碼"
+        assert pages[i - 1].endswith(f"{i}/17"), f"第 {i} 頁缺頁碼"
     assert_readable(pages)
 
 
@@ -262,17 +262,18 @@ DECK_EXPECTED = {
         "04_ai_patrol.png", "04_ai_guardrail.png"],
     10: ["每1分鐘", "17:06:22", "17:07:24", "不重複通知", "每日AI10次上限", "0/10", "區塊980,652", "139.9BTC",
          "139.89527239", "05_auto_patrol_round2.png", "06_live_random.png"],
-    11: ["人機分工", "9階段任務拆解", "先確定性核心、再加AI", "API實測修正", "對抗測試抓到護欄的真bug", "斷路器解限流",
+    11: ["實機展示影片", "YouTube", VIDEO_URL, "2:47", "0:04", "0:31", "0:55", "1:05", "1:43", "2:17"],
+    12: ["人機分工", "9階段任務拆解", "先確定性核心、再加AI", "API實測修正", "對抗測試抓到護欄的真bug", "斷路器解限流",
          "一次判讀省額度與快取", "依回饋改版介面與說明", "79個名詞", "ClaudeOpus5.5"],
-    12: ["地址類型辨識準確率", "錯字地址攔截率", "交易大小估算平均誤差", "曝險判定交叉驗證一致率", "護欄攔截率／誤攔",
+    13: ["地址類型辨識準確率", "錯字地址攔截率", "交易大小估算平均誤差", "曝險判定交叉驗證一致率", "護欄攔截率／誤攔",
          "每個地址掃描時間", "AI代理任務完成率", "自動巡檢邏輯測試", "0.11%", "60.4%", "0.61%", "21/21", "330個", "149筆",
          "尚未實測「節省使用者時間」"],
-    13: ["資料來源與性質對照表", "真實主網", "即時", "模擬", "假設情境", "實測", "已知限制與風險誠實揭露", "量子時程不確定",
+    14: ["資料來源與性質對照表", "真實主網", "即時", "模擬", "假設情境", "實測", "已知限制與風險誠實揭露", "量子時程不確定",
          "P2PK", "多簽與腳本", "xpub", "公開API與隱私", "AI免費額度與樣本數"],
-    14: ["xpub匯入", "未簽章PSBT", "LINE／Email推播", "追蹤BIP-360", "python-muvicornapp:app--port8770",
+    15: ["xpub匯入", "未簽章PSBT", "LINE／Email推播", "追蹤BIP-360", "python-muvicornapp:app--port8770",
          GUIDE_URL, REPO_URL, VIDEO_URL, "2:47", "6步展示流程"],
-    15: ["組員名單與分工表", "共同繳交附錄（一）", "系級／學號", "負責項目", "口頭報告可說明之核心成果"],
-    16: ["AI工具使用說明與查核聲明", "共同繳交附錄（二）", "ClaudeCode（ClaudeOpus5.5）", "GoogleAntigravity",
+    16: ["組員名單與分工表", "共同繳交附錄（一）", "系級／學號", "負責項目", "口頭報告可說明之核心成果"],
+    17: ["AI工具使用說明與查核聲明", "共同繳交附錄（二）", "ClaudeCode（ClaudeOpus5.5）", "GoogleAntigravity",
          "刻意不交給AI的事項", "AI工具使用說明.pdf"],
 }
 
@@ -300,25 +301,27 @@ def test_deck_cover_team(deck):
 
 
 def test_deck_link_annotation(deck):
-    """P1 封面有可點擊 GitHub 連結，P14 有程式碼、線上使用說明與 YouTube 展示影片可點擊連結。"""
+    """P1 封面有 GitHub 連結、P11 影片頁有 YouTube 連結、P15 有三大資源連結。"""
     p1_uris = [a.get_object().get("/A", {}).get("/URI") for a in (deck[0].pages[0].get("/Annots") or [])]
     assert REPO_URL in p1_uris, f"P1 封面缺少可點擊連結：{REPO_URL}"
-    annots = deck[0].pages[13].get("/Annots") or []
-    uris = [a.get_object().get("/A", {}).get("/URI") for a in annots]
+    p11_uris = [a.get_object().get("/A", {}).get("/URI") for a in (deck[0].pages[10].get("/Annots") or [])]
+    assert VIDEO_URL in p11_uris, f"P11 影片頁缺少可點擊連結：{VIDEO_URL}"
+    p15_uris = [a.get_object().get("/A", {}).get("/URI") for a in (deck[0].pages[14].get("/Annots") or [])]
     for url in (GUIDE_URL, REPO_URL, VIDEO_URL):
-        assert url in uris, f"P14 缺少可點擊連結：{url}"
+        assert url in p15_uris, f"P15 缺少可點擊連結：{url}"
+    assert not has(deck[1][15], "現場報告與QA聯防")
 
 
 def test_deck_overflow_report():
-    """build_docs.py 的溢出檢查結果：16 頁全部 0 溢出。"""
+    """build_docs.py 的溢出檢查結果：17 頁全部 0 溢出。"""
     report = json.loads((OUT / "tmp" / "overflow_report.json").read_text(encoding="utf-8"))
-    assert [r["page"] for r in report] == list(range(1, 17))
+    assert [r["page"] for r in report] == list(range(1, 18))
     assert {r["page"]: r["issues"] for r in report if r["issues"]} == {}
 
 
 def test_deck_sources_kept():
     html = (OUT / "src" / "presentation.html").read_text(encoding="utf-8")
-    assert html.count('<section class="slide') == 16
+    assert html.count('<section class="slide') == 17
     assert "@page { size: 1280px 720px; margin: 0; }" in html
     for color in ("#e8780a", "#14161b", "#c62828", "#a85f00", "#2e7d32"):
         assert color in html
@@ -340,7 +343,7 @@ def test_ai_usage_doc():
         "ClaudeCode（ClaudeOpus5.5）", "ClaudeAPI", "GeminiAPI", "Gemini3.5／3.6Flash", "GoogleAntigravity", "ClaudeCodeCLI",
         "不交給AI的事項", "產品定位", "金額與手續費計算", "安全護欄檢查", "最終資料與成果的人工查核",
         "43.5%", "0.11%", "60.4%", "10/10", "0/5", "3/3", "21/21", "42.9%", "139.89527239", "2:47.2",
-        "pythoneval.py--landscape-only--blocks12", "pythoneval.py--ai-only3", "16頁全部0溢出",
+        "pythoneval.py--landscape-only--blocks12", "pythoneval.py--ai-only3", "17頁全部0溢出",
     ]
     expected += [f"實例{i}：" for i in range(1, 12)]
     expected += [f"{i}.{name}" for i, name in enumerate(
@@ -458,7 +461,7 @@ def test_team_example_json():
 
 def test_pdf_previews():
     previews = list((OUT / "tmp" / "pdf_preview").glob("*.png"))
-    assert len([p for p in previews if p.name.startswith("成果簡報_p")]) == 16
+    assert len([p for p in previews if p.name.startswith("成果簡報_p")]) == 17
     with Image.open(OUT / "tmp" / "pdf_preview" / "成果簡報_p01.png") as im:
         assert im.size[0] * 9 == im.size[1] * 16
 

@@ -143,7 +143,7 @@
 | 影片剪接 | 逐格偵測擷取截圖時字幕條被隱藏的影格並剪除 | Part A 8 處、Part B 2 處（合計約 3.3 秒）已剪掉，時間軸已扣除 |
 | 影片畫面抽查 | 擷取開場、步驟 4、步驟 6、過場等影格人工檢視 | 抽查影格存於 `deliverables/tmp/`（如 `frame_1_opening_0m02s.png`、`caption_check.png`） |
 | 自動巡檢是否真的跑兩輪 | 對照錄影紀錄與截圖 `05_auto_patrol_round2.png` | 第 1 輪 17:06:22 有通知、第 2 輪 17:07:24 未重複通知，兩輪相隔 62 秒是真實等待 |
-| 簡報版面 | `scripts/build_docs.py` 在 Chromium 逐頁檢查 `scrollHeight`／`scrollWidth`、每個元素是否超出頁面、圖表文字是否超出圖表、內容是否壓到頁碼 | 16 頁全部 0 溢出；結果寫在 `deliverables/tmp/overflow_report.json` |
+| 簡報版面 | `scripts/build_docs.py` 在 Chromium 逐頁檢查 `scrollHeight`／`scrollWidth`、每個元素是否超出頁面、圖表文字是否超出圖表、內容是否壓到頁碼 | 17 頁全部 0 溢出；結果寫在 `deliverables/tmp/overflow_report.json` |
 | 簡報逐頁目視檢查 | 用 `pypdfium2` 把每個 PDF 的每一頁轉成 PNG 逐頁檢視 | 預覽圖存於 `deliverables/tmp/pdf_preview/` |
 | 簡報數字 | 逐項對照 README、`results/` 三份報告與 10 張實機截圖；圖表數字直接讀自 `results/eval_landscape_raw.json` | 與來源一致（對照表見第 5 節） |
 | 交付完整性 | `tests/test_deliverables.py`：核心確定性模組、截圖、影片、字幕、各 PDF 的頁數與關鍵文字 | `.venv/bin/pytest -v tests/test_deliverables.py` 全數通過 |
