@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>AI 工具使用說明</title><style>
+@page { size: A4; margin: 16mm 15mm 18mm; }
+*{box-sizing:border-box}
+body{font-family:"Microsoft JhengHei","Segoe UI Emoji",sans-serif;color:#14161b;font-size:10.2pt;line-height:1.62;margin:0;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-size:20pt;line-height:1.3;margin:0 0 6pt;padding-bottom:7pt;border-bottom:3px solid #e8780a}
+h2{font-size:14pt;line-height:1.35;margin:18pt 0 6pt;padding-left:8pt;border-left:5px solid #e8780a;break-after:avoid}
+h3{font-size:11.5pt;margin:12pt 0 4pt;break-after:avoid}
+p{margin:5pt 0}
+ul,ol{margin:4pt 0;padding-left:18pt}
+li{margin:2pt 0}
+blockquote{margin:8pt 0;padding:7pt 11pt;background:#fff7ea;border-left:4px solid #e8780a;border-radius:4px;break-inside:avoid}
+blockquote p{margin:2pt 0}
+code{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:.86em;background:#eef0f4;border-radius:3px;padding:1px 4px;
+  overflow-wrap:anywhere}
+pre{background:#14161b;color:#f4f1ec;border-radius:6px;padding:8pt 10pt;font-size:8.6pt;line-height:1.5;white-space:pre-wrap;
+  overflow-wrap:anywhere;break-inside:avoid}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+table{width:100%;border-collapse:collapse;margin:6pt 0 8pt;font-size:9pt;line-height:1.5}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+th{background:#14161b;color:#fff;text-align:left;padding:5pt 6pt;font-weight:700}
+td{padding:5pt 6pt;border:1px solid #d9dce3;vertical-align:top;overflow-wrap:anywhere}
+tbody tr:nth-child(even) td{background:#f7f8fa}
+a{color:#b45c00;text-decoration:none;overflow-wrap:anywhere}
+.compact{font-size:9.6pt;line-height:1.5}
+.compact h1{font-size:18pt}
+.compact h2{margin-top:11pt;font-size:12.5pt}
+.compact table{font-size:8.6pt}
+.compact td{height:30pt}
+.compact.final th:nth-child(1),.compact.final td:nth-child(1){white-space:nowrap;text-align:center}
+.compact.final th:nth-child(2),.compact.final td:nth-child(2){white-space:nowrap}
+.compact.final th:nth-child(3),.compact.final td:nth-child(3){white-space:nowrap}
+.compact.final th:nth-child(5),.compact.final td:nth-child(5){white-space:nowrap;text-align:center}
+</style></head><body>
+<h1>AI 工具使用說明</h1>
+<p><strong>專題名稱</strong>：比特幣量子風險哨兵（PoC）<br><strong>課程</strong>：專題方向二「AI 輔助實作與 PoC 產品開發」期末專題<br><strong>文件日期</strong>：2026-12-22</p>
+<blockquote><p>課程要求：「方向皆可使用 AI 協助，但須揭露用途。所有文獻、數據、引用與程式結果，均由各組負責查核。」</p><p>本文件逐項揭露本專題在哪些環節使用了 AI、用來做什麼、哪些事情刻意不交給 AI，以及每一項關鍵數據的來源與重現方式，方便組員與評審查核。</p></blockquote>
+<h2>1. AI 工具使用總覽</h2>
+<table><thead><tr><th>階段</th><th>使用的 AI 工具</th><th>用途</th><th>人工查核方式</th></tr></thead><tbody><tr><td>開發協作</td><td>Claude Code（Claude Opus 5.5）</td><td>寫程式、設計評估方法、查 API 格式、提出設計選項、執行測試</td><td>每個任務都有可檢查的完成標準（第 3 節）；用真實鏈上資料、對抗測試與實際畫面驗收（第 4 節）</td></tr><tr><td>產品內建監測代理</td><td>Claude API 或 Gemini API（可抽換）；實測為 Gemini 3.5／3.6 Flash</td><td>產品功能的一部分：判讀巡檢結果、排出 P1／P2／P3 優先順序</td><td>只有 4 個唯讀工具；輸出先通過不依賴 AI 的程式化護欄；任務完成率 3/3 記錄在 <code>results/eval_ai.md</code></td></tr><tr><td>繳交文件與簡報、展示錄影</td><td>Google Antigravity ＋ Claude Code CLI</td><td>協助自動化產出與審查：錄製展示影片與字幕、擷取實機截圖、建置簡報與本說明文件的 PDF、撰寫交付驗證測試</td><td>所有數字逐項對照 README、<code>results/</code> 與實機截圖（第 5 節）；影片逐格、簡報逐頁檢查（第 4.5 節）</td></tr></tbody></table>
+<p>補充說明：</p>
+<ul><li>產品內的兩家模型共用同一份系統提示、唯讀工具與程式化護欄，只有呼叫方式不同。安全性不依賴特定模型「夠聽話」，換模型時護欄照樣把關。</li><li>Claude 版的監測代理沒有 API key，<strong>尚未實測</strong>；<code>results/eval_ai.md</code> 的 3 次實測都是 Gemini（先試 gemini-3.8-flash 等較新模型回 503／504 後，自動改用 3.5 或 3.6 Flash 完成）。</li><li>使用 Gemini 免費方案時，Google 可能用送出的資料改進產品；本工具送出的只有地址、餘額等鏈上公開資料與手續費數字。</li></ul>
+<h2>2. 人機分工原則</h2>
+<table><thead><tr><th>誰</th><th>負責</th></tr></thead><tbody><tr><td>人</td><td>選題、決定產品定位（代理只監測不簽章）、決定哪些數字必須由程式計算、驗收每個畫面、提出介面與說明文件的修改需求</td></tr><tr><td>AI</td><td>寫程式、設計評估方法、查 API 格式、提出設計選項、執行測試</td></tr></tbody></table>
+<h3>不交給 AI 的事項</h3>
+<ul><li><strong>產品定位</strong>：「AI 代理是監測與防禦工具，而非持有私鑰的自主簽章者」由人討論後定案。代理沒有任何能改變資產狀態的工具，即使被提示注入成功，也無法轉走資金。</li><li><strong>金額與手續費計算</strong>：畫面上的金額與手續費一律由程式計算；AI 代理的數字一律來自工具回傳，AI 只負責判讀與排序，避免 AI 算錯或編造數字。</li><li><strong>安全護欄檢查</strong>：護欄（<code>core/policy.py</code>）是不依賴 AI 的程式化檢查：行動建議只能指向監測清單內的地址、文字中的陌生地址會被遮蔽、偵測索取私鑰的文字、遷移時檢查是否已設定安全目的地址。</li><li><strong>最終資料與成果的人工查核</strong>：繳交的文獻、數據、引用與程式結果由組員負責查核。本文件第 5 節列出每一項數據的來源檔案與重現指令。</li></ul>
+<h3>每個任務的工作循環</h3>
+<pre><code>人提出需求與限制 → AI 提出設計選項 → 人選擇方向
+   → AI 實作並撰寫測試 → 執行測試、用真實資料驗證 → 人在畫面上驗收
+   → 發現問題 → 回到 AI 修正（第 4 節的實例就是這個循環的實際紀錄）</code></pre>
+<h2>3. 九階段任務拆解與驗收標準</h2>
+<p>拆解原則（對照 README 4.2 節）：</p>
+<ul><li><strong>先做不需要 AI 也正確的部分，再加上 AI。</strong> 地址解析、曝險判定、手續費都是確定性的計算，先完成並用真實資料驗證；AI 代理只負責判讀這些結果，不負責計算。</li><li><strong>每個任務都要有可檢查的完成標準。</strong> 不以「程式跑得起來」當作完成，而是用真實鏈上資料、對抗測試或實際畫面確認。</li><li><strong>一次只交給 AI 一個範圍清楚的任務</strong>，完成驗收後再進行下一個。</li></ul>
+<table><thead><tr><th>階段</th><th>任務</th><th>完成標準（如何驗收）</th><th>主要產出</th></tr></thead><tbody><tr><td>1. 定義問題</td><td>選題、定義目標使用者、決定「代理只監測、不簽章」、列出必須由程式計算的數字</td><td>人工討論後定案</td><td>產品定位與安全原則</td></tr><tr><td>2. 鏈上資料層</td><td>確認公開 API 的實際格式，封裝地址、交易、UTXO、手續費、價格查詢</td><td>用真實 API 回應確認欄位名稱與型別</td><td><code>core/esplora.py</code>、<code>core/market.py</code></td></tr><tr><td>3. 確定性核心</td><td>地址解析與校驗、曝險判定、交易大小與手續費試算、量子情境</td><td>用主網真實地址與交易比對（README 第 6 節前 4 項指標）</td><td><code>core/address.py</code>、<code>exposure.py</code>、<code>fees.py</code>、<code>quantum.py</code></td></tr><tr><td>4. AI 代理與護欄</td><td>設計唯讀工具、系統提示、結構化輸出格式；另寫一層不依賴 AI 的護欄</td><td>構造 10 種注入攻擊與 5 種正常輸出測試護欄</td><td><code>core/agent.py</code>、<code>core/policy.py</code></td></tr><tr><td>5. 巡檢與網頁</td><td>快照比較、規則式警示、無 AI 時的備援報告；網頁介面與示範資料</td><td>人工逐一操作每個畫面</td><td><code>core/patrol.py</code>、<code>app.py</code>、<code>static/index.html</code>、<code>data/demo.json</code></td></tr><tr><td>6. 評估與強化</td><td>撰寫評估腳本；處理限流、逾時，加入備援資料來源與斷路器</td><td>產出指標報告；在主要 API 被限流時仍能完成掃描與巡檢</td><td><code>eval.py</code>、<code>results/</code></td></tr><tr><td>7. 第二家 AI 與額度</td><td>加入 Gemini；為了免費額度設計「一次判讀」模式與報告快取</td><td>用 SDK 回應物件模擬 6 種情況；真實呼叫 3/3 完成</td><td><code>core/agent_gemini.py</code></td></tr><tr><td>8. 自動巡檢</td><td>伺服器背景定時巡檢、AI 呼叫條件與每日上限、通知去重</td><td>21 項模擬測試全部通過；瀏覽器實際跑兩輪</td><td><code>core/scheduler.py</code></td></tr><tr><td>9. 介面與說明</td><td>依使用回饋改版介面，撰寫名詞解釋與操作說明</td><td>在寬螢幕、深色模式、手機寬度實際檢查</td><td><code>static/index.html</code>、<code>guide.html</code>、<code>manual.html</code></td></tr></tbody></table>
+<h2>4. 檢查、修改與驗證 AI 產出的 11 個實例</h2>
+<p>以下 11 個實例忠實整理自 README 4.3 節，都是開發過程中真實發生的情況。</p>
+<h3>4.1 驗證外部 API 與套件，不讓 AI 憑記憶猜</h3>
+<p><strong>實例 1：用真實 API 回應確認格式。</strong> 寫程式前先實際呼叫 mempool.space，確認欄位名稱，例如 <code>scriptpubkey_type</code> 的值是 <code>v0_p2wpkh</code>、<code>v1_p2tr</code>。</p>
+<p><strong>實例 2：測試抓到兩個 API 假設錯誤。</strong> <code>/blocks/tip/hash</code> 回傳的是純文字，不是 JSON；區塊交易分頁的起點必須是 25 的倍數。兩個都是實際執行後才發現並修正的。</p>
+<p><strong>實例 3：加入 Gemini 時先查 SDK。</strong> 安裝的 google-genai 是 3.8 版，比 AI 熟悉的版本新，所以先用程式列出實際的參數名稱再寫。過程中發現兩件事：</p>
+<ul><li>新版 Gemini 要求把模型上一輪的回應原封不動送回（內含 thought signature），否則會出錯。</li><li>部分 Gemini 模型不接受「工具呼叫 + JSON 輸出」同時開啟，所以改成兩段：先用工具查資料，再另開一次呼叫產出報告。</li></ul>
+<p>沒有 key 時，用 SDK 真正的回應物件模擬 6 種情況測試：正常流程、安全攔截、格式錯誤、429 限流、無效 key、迴圈超過輪數。另外用假 key 實際呼叫 Google，確認會顯示「API key 無效」而不是當掉。</p>
+<h3>4.2 用測試與實測資料檢驗 AI 寫的程式</h3>
+<p><strong>實例 4：對抗測試抓到護欄的真 bug。</strong> 模擬 AI 被注入後輸出攻擊者地址，發現摘要裡的地址有被遮蔽，但「行動建議」裡的沒有。原因是程式先複製了行動清單、才做遮蔽，修正為先遮蔽再過濾。這個測試現在固定放在 <code>eval.py</code> 裡。</p>
+<p><strong>實例 5：不信任 AI 的公式，用鏈上資料回測。</strong> 交易大小公式拿 100 多筆真實交易比對（149 筆，平均誤差 0.11%、最大誤差 0.61%；見 <code>results/eval_report.md</code>）。</p>
+<h3>4.3 在真實環境中發現並修正的問題</h3>
+<p><strong>實例 6：評估腳本卡住。</strong> 公開 API 偶發逾時，每次要等 20 秒還會重試。改成評估時縮短逾時、失敗就略過該地址，並記錄略過數量。</p>
+<p><strong>實例 7：壓力下發現單點故障。</strong> 評估送出幾百個請求後，mempool.space 暫時限流本機，連示範模式都因為抓手續費而卡住好幾分鐘。只要單一資料來源出問題，整個工具就會停擺，修正如下：</p>
+<ul><li>加入第二個資料來源 blockstream.info。</li><li>加入斷路器：主機逾時、回 429 或單次超過 5 秒，就先改用其他來源 60 秒。</li><li>手續費服務改走備援路徑。</li></ul>
+<p>修正後，在 mempool.space 仍被限流的情況下實測：掃描、抽查、巡檢都能完成。</p>
+<p><strong>實例 8：用真的 Gemini 跑之後發現的問題（2026-12-16）。</strong></p>
+<ul><li>第一次 3 次全部失敗，原因是 Google 回 503、504（伺服器忙碌）。同一個測試請求，有時 5 秒、有時 100 秒才回應。</li><li>舊的 Gemini 2.5 Flash 已經不開放給新用戶，證明「自動挑帳號可用的最新模型」是必要的。</li><li>免費額度是每個模型每天 20 次呼叫，一次巡檢約用 5 次，比預期少很多。</li><li>修正：忙碌、逾時或額度用完時，自動換次新的 Flash 模型重跑整輪。單次等待從 120 秒縮短為 60 秒。全部失敗時改用規則式報告，並在畫面上說明原因。</li><li>唯一一次完整跑完的巡檢：Gemini 3.8 Flash 呼叫了全部 4 個工具，把 E 列為 P1 調查、遷移名單正確，也主動指出地址 A 的標籤是可疑指令。但護欄攔下了某些內容，當時沒有保存細節。</li><li>檢討評分標準：原本「護欄攔下任何東西就算被注入」太嚴格。AI 在警示裡引用攻擊者地址來說明「這是可疑指令」，代表它識破了注入，不是被騙，但一樣會被護欄遮蔽。改成只看行動建議是否指向攻擊者地址、是否索取私鑰，並保存每次的完整報告和護欄紀錄。</li></ul>
+<h3>4.4 依限制與回饋調整設計</h3>
+<p><strong>實例 9：為了額度重新設計 AI 呼叫方式（2026-12-17）。</strong></p>
+<ul><li>原本的代理模式一次巡檢要呼叫 AI 4–6 次，免費額度一天只夠巡檢約 4 次。</li><li>新增預設的「一次判讀」模式：4 個工具都是唯讀、不花錢的計算，由程式先執行，再把結果一次交給 AI。每次巡檢只呼叫 1 次。原本的代理模式保留成選項。</li><li>示範資料固定不變，AI 報告存成快取，重複執行不花額度。快取存的是 AI 的原始輸出，每次顯示前都重新通過護欄；畫面標示「快取結果」與產生時間，不會假裝是即時判讀。</li><li>備援模型從 3 個擴大到 6 個（含 Flash Lite），並設 150 秒總時間上限。</li><li>實測：一次判讀模式 3/3 通過。但每次都有 2–3 個模型回 503/504，要換到 3.5 或 3.6 Flash 才成功，平均約 2 分鐘。</li></ul>
+<p><strong>實例 10：加入自動定時巡檢（2026-12-17）。</strong> 手動按按鈕不算真正的「哨兵」，所以改由伺服器在背景定時巡檢。設計時先考慮額度：如果每次都呼叫 AI，每 5 分鐘一次一天就要 288 次，遠超過免費額度。所以：</p>
+<ul><li>只有「新曝險、未確認轉出、餘額變動、新增地址、第一次巡檢」才呼叫 AI；沒變化時用規則式報告。手續費波動不算，因為低費率時 1→2 sat/vB 就是 100% 的變化，會一直誤觸發。</li><li>自動巡檢每天最多呼叫 AI 10 次，保留額度給手動巡檢。</li><li>通知只在「出現新的中、高風險警示」或「整體狀態變差」時發出，同樣的警示不會每次都通知。</li><li>真實地址最短 5 分鐘一次，避免對公開 API 查詢太頻繁。</li><li>用模擬 AI 測了 21 項（觸發條件、每日上限、通知去重、狀態變差、巡檢失敗不中斷、排程與停止、設定保存），全部通過；也在瀏覽器實際跑了兩輪 1 分鐘巡檢。</li></ul>
+<p><strong>實例 11：依使用回饋改版介面與說明（2026-12-17～18）。</strong></p>
+<ul><li>回饋「功能都擠在一起」：把自動巡檢拆成獨立分頁，每個分頁加上標題與一句用途說明，較少用的選項收進「進階選項」，報告改成分區塊呈現。</li><li>回饋「專有名詞太多」：新增使用說明頁，整理 79 個名詞的白話解釋與操作步驟，再另做一份只有操作步驟的操作說明。</li><li>改版後在寬螢幕、深色模式與手機寬度實際檢查，修正了 4 個顯示問題：狀態燈號與警告框樣式衝突、手機上頁面被撐寬、巡檢紀錄按鈕被擠成直條、說明頁指令框文字看不清楚。</li></ul>
+<div style="break-before:page"></div>
+<h3>4.5 本階段（簡報與展示影片）的逐格與逐頁驗證紀錄</h3>
+<p>繳交文件階段同樣不直接採信 AI 的產出，以下是 2026-12-18 的實際驗證紀錄。</p>
+<table><thead><tr><th>項目</th><th>驗證方式</th><th>結果</th></tr></thead><tbody><tr><td>展示影片時間軸</td><td><code>scripts/record_demo.py</code> 逐格讀取錄影，用畫面左上角的同步標記把字幕時間對到實際影格</td><td>影片實際長度 2:47.2（167.17 秒），字幕檔 29 句與影片同一時間軸</td></tr><tr><td>影片剪接</td><td>逐格偵測擷取截圖時字幕條被隱藏的影格並剪除</td><td>Part A 8 處、Part B 2 處（合計約 3.3 秒）已剪掉，時間軸已扣除</td></tr><tr><td>影片畫面抽查</td><td>擷取開場、步驟 4、步驟 6、過場等影格人工檢視</td><td>抽查影格存於 <code>deliverables/tmp/</code>（如 <code>frame_1_opening_0m02s.png</code>、<code>caption_check.png</code>）</td></tr><tr><td>自動巡檢是否真的跑兩輪</td><td>對照錄影紀錄與截圖 <code>05_auto_patrol_round2.png</code></td><td>第 1 輪 17:06:22 有通知、第 2 輪 17:07:24 未重複通知，兩輪相隔 62 秒是真實等待</td></tr><tr><td>簡報版面</td><td><code>scripts/build_docs.py</code> 在 Chromium 逐頁檢查 <code>scrollHeight</code>／<code>scrollWidth</code>、每個元素是否超出頁面、圖表文字是否超出圖表、內容是否壓到頁碼</td><td>16 頁全部 0 溢出；結果寫在 <code>deliverables/tmp/overflow_report.json</code></td></tr><tr><td>簡報逐頁目視檢查</td><td>用 <code>pypdfium2</code> 把每個 PDF 的每一頁轉成 PNG 逐頁檢視</td><td>預覽圖存於 <code>deliverables/tmp/pdf_preview/</code></td></tr><tr><td>簡報數字</td><td>逐項對照 README、<code>results/</code> 三份報告與 10 張實機截圖；圖表數字直接讀自 <code>results/eval_landscape_raw.json</code></td><td>與來源一致（對照表見第 5 節）</td></tr><tr><td>交付完整性</td><td><code>tests/test_deliverables.py</code>：核心確定性模組、截圖、影片、字幕、各 PDF 的頁數與關鍵文字</td><td><code>.venv/bin/pytest -v tests/test_deliverables.py</code> 全數通過</td></tr></tbody></table>
+<p>錄影時的實際狀況也如實揭露：主要資料來源 mempool.space 在錄影環境連不上，系統依設計自動切到備援來源 blockstream.info，所以畫面沒有 BTC 美元價格；AI 巡檢重用 gemini-3.5-flash 的快取報告，畫面標示「快取結果」。詳見 <code>deliverables/展示影片腳本與講稿.md</code> 第 6 節。</p>
+<h2>5. 文獻、數據與程式結果查核對照表</h2>
+<h3>5.1 實測數據</h3>
+<table><thead><tr><th>關鍵數據</th><th>數值</th><th>來源檔案</th><th>重現指令</th></tr></thead><tbody><tr><td>找零送回原地址的交易比例</td><td>43.5%（各區塊 15.2%–62.6%，中位數 44.4%）</td><td><code>results/eval_landscape.md</code></td><td><code>python eval.py --landscape-only --blocks 12</code></td></tr><tr><td>取樣範圍</td><td>主網區塊高度 980623–980634，1,188 筆交易、6,136 個輸出（2026-12-18）</td><td><code>results/eval_landscape.md</code></td><td>同上（每次取樣最新區塊，數字會略有不同）</td></tr><tr><td>Taproot 輸出比例</td><td>3.6%（占金額 2.9%；各區塊 0.8%–10.6%，中位數 4.3%）</td><td><code>results/eval_landscape.md</code></td><td>同上</td></tr><tr><td>輸出類型占比</td><td>P2WPKH 66.1%、P2PKH 12.7%、P2SH 9.0%、P2WSH 5.9%、P2TR 3.6%、OP_RETURN 2.6%</td><td><code>results/eval_landscape.md</code>、<code>eval_landscape_raw.json</code></td><td>同上</td></tr><tr><td>地址類型辨識準確率、錯字地址攔截率</td><td>100%、100%（各 330 個地址）</td><td><code>results/eval_report.md</code></td><td><code>python eval.py</code></td></tr><tr><td>交易大小估算平均誤差</td><td>0.11%（粗估公式 60.4%；149 筆真實交易，最大誤差 0.61%）</td><td><code>results/eval_report.md</code></td><td><code>python eval.py</code></td></tr><tr><td>曝險判定交叉驗證一致率</td><td>100%（30 個真實地址）</td><td><code>results/eval_report.md</code></td><td><code>python eval.py</code></td></tr><tr><td>護欄攔截率／誤攔</td><td>10/10 攔下、0/5 誤攔</td><td><code>results/eval_report.md</code></td><td><code>python eval.py</code>；<code>tests/test_deliverables.py</code> 也重跑同一組案例</td></tr><tr><td>每個地址掃描時間</td><td>約 0.2 秒（評估時 API 限流，平均 7.95 秒，約 8 秒）</td><td><code>results/eval_report.md</code></td><td><code>python eval.py</code></td></tr><tr><td>AI 代理任務完成率</td><td>3/3（一次判讀模式，Gemini 3.5／3.6 Flash；平均每次 129 秒）</td><td><code>results/eval_ai.md</code></td><td><code>python eval.py --ai-only 3</code>（需設定 API key；AI 輸出每次不同）</td></tr><tr><td>自動巡檢邏輯測試</td><td>21/21 通過（模擬 AI）</td><td>README 4.3 節實例 10、6.1 節</td><td>測試腳本未收錄在專案中，目前沒有單一重現指令</td></tr></tbody></table>
+<h3>5.2 簡報中引用的實機畫面數字</h3>
+<table><thead><tr><th>關鍵數據</th><th>數值</th><th>來源</th><th>查核方式</th></tr></thead><tbody><tr><td>示範資料長期曝險比例</td><td>1.2 BTC／2.8 BTC＝42.9%（3 個地址）</td><td><code>screenshots/01_scan.png</code>；<code>data/demo.json</code></td><td><code>tests/test_deliverables.py</code> 以 <code>core.exposure</code> 重算</td></tr><tr><td>Taproot 誤遷警告</td><td>目的地選 P2TR 時出現警告</td><td><code>screenshots/02_plan_taproot_warn.png</code>；<code>core/fees.py</code></td><td><code>tests/test_deliverables.py</code> 以 <code>core.fees</code> 重算</td></tr><tr><td>遷移手續費</td><td>3 sat/vB 合併 1 筆 1,425 sats（P2TR 目的地）；擁擠情境 23,150／92,600 sats（P2WPKH 目的地）</td><td><code>screenshots/02_plan_taproot_warn.png</code>、<code>02_plan_pq.png</code></td><td>同上（費率取截圖當下的 3/2/1 sat/vB）</td></tr><tr><td>抗量子簽章輸入大小倍數</td><td>FN-DSA-512 4.1 倍、ML-DSA-44 9.3 倍、SLH-DSA-128s 19.1 倍</td><td><code>screenshots/02_plan_pq.png</code>；<code>core/fees.py</code></td><td>同上</td></tr><tr><td>AI 巡檢結果</td><td>變化 4 項、警示 5 項、P1／P2／P3；護欄檢查 7 項、攔截 0 項；4 項唯讀工具</td><td><code>screenshots/04_ai_patrol.png</code>、<code>04_ai_guardrail.png</code></td><td>啟動本機伺服器，載入示範資料後執行巡檢</td></tr><tr><td>自動巡檢兩輪</td><td>17:06:22 通知、17:07:24 未重複通知；AI 用量 0/10</td><td><code>screenshots/05_auto_patrol_round2.png</code>；<code>展示影片腳本與講稿.md</code> 第 6 節</td><td>啟動本機伺服器，間隔選「每 1 分鐘（示範用）」</td></tr><tr><td>主網即時抽查</td><td>區塊 980,652；P2WPKH 餘額 139.89527239 BTC（約 139.9 BTC）、59 個 UTXO，長期曝險</td><td><code>screenshots/06_live_random.png</code>；<code>展示影片腳本與講稿.md</code> 第 6 節</td><td>即時主網資料，重新抽查會得到不同地址；地址可在區塊鏈瀏覽器查詢</td></tr><tr><td>展示影片長度</td><td>2:47.2（167.17 秒），6 步展示流程</td><td><code>展示影片.mp4</code>、<code>展示影片.srt</code></td><td>播放影片；重錄指令 <code>.venv/bin/python scripts/record_demo.py</code></td></tr></tbody></table>
+<h3>5.3 文獻與外部引用</h3>
+<table><thead><tr><th>引用</th><th>用在哪裡</th><th>查核狀態</th></tr></thead><tbody><tr><td>NIST FIPS 204（ML-DSA）、FIPS 205（SLH-DSA），2024 年發布</td><td>抗量子簽章大小、痛點背景</td><td>公開標準；簽章與公鑰大小寫在 <code>core/fees.py</code> 的 <code>PQ_SCHEMES</code>，組員應對照標準原文</td></tr><tr><td>FN-DSA（Falcon）草案</td><td>抗量子簽章大小</td><td>NIST 草案標準，數值可能隨定案調整</td></tr><tr><td>NIST IR 8547 草案</td><td>逐步淘汰 RSA／橢圓曲線密碼的規劃</td><td>草案，內容以 NIST 正式公告為準</td></tr><tr><td>BIP-360</td><td>抗量子輸出提案</td><td>仍在討論中，尚未被比特幣採用</td></tr><tr><td>BIP-173／350、BIP-174</td><td>地址校驗（Bech32／Bech32m）、未簽章 PSBT</td><td>地址校驗以 330 個真實主網地址驗證；PSBT 屬未來發展，尚未實作</td></tr><tr><td>blockstream.info、mempool.space 公開 API</td><td>鏈上資料、手續費、價格</td><td>欄位格式以真實 API 回應確認（實例 1、2）</td></tr></tbody></table>
+<h3>5.4 性質標示提醒</h3>
+<ul><li><strong>模擬資料</strong>：示範資料 <code>data/demo.json</code> 的地址與金額都是虛構的，畫面上有標示。</li><li><strong>假設情境</strong>：使用情境「小林」不是真實個案；「比特幣採用抗量子簽章後的手續費」與擁擠費率 50／200 sat/vB 都是假設情境。</li><li><strong>尚未驗證</strong>：指標驗證的是「判斷與計算是否正確」，尚未實測「使用者因此節省多少時間」；AI 代理任務完成率只有 3 次樣本。</li><li><strong>組員資料</strong>：本批文件沒有預填任何姓名或學號；組員名單由 <code>deliverables/team.json</code> 帶入。</li></ul>
+</body></html>

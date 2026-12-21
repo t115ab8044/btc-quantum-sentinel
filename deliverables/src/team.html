@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>組員名單與分工表</title><style>
+@page { size: A4; margin: 16mm 15mm 18mm; }
+*{box-sizing:border-box}
+body{font-family:"Microsoft JhengHei","Segoe UI Emoji",sans-serif;color:#14161b;font-size:10.2pt;line-height:1.62;margin:0;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-size:20pt;line-height:1.3;margin:0 0 6pt;padding-bottom:7pt;border-bottom:3px solid #e8780a}
+h2{font-size:14pt;line-height:1.35;margin:18pt 0 6pt;padding-left:8pt;border-left:5px solid #e8780a;break-after:avoid}
+h3{font-size:11.5pt;margin:12pt 0 4pt;break-after:avoid}
+p{margin:5pt 0}
+ul,ol{margin:4pt 0;padding-left:18pt}
+li{margin:2pt 0}
+blockquote{margin:8pt 0;padding:7pt 11pt;background:#fff7ea;border-left:4px solid #e8780a;border-radius:4px;break-inside:avoid}
+blockquote p{margin:2pt 0}
+code{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:.86em;background:#eef0f4;border-radius:3px;padding:1px 4px;
+  overflow-wrap:anywhere}
+pre{background:#14161b;color:#f4f1ec;border-radius:6px;padding:8pt 10pt;font-size:8.6pt;line-height:1.5;white-space:pre-wrap;
+  overflow-wrap:anywhere;break-inside:avoid}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+table{width:100%;border-collapse:collapse;margin:6pt 0 8pt;font-size:9pt;line-height:1.5}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+th{background:#14161b;color:#fff;text-align:left;padding:5pt 6pt;font-weight:700}
+td{padding:5pt 6pt;border:1px solid #d9dce3;vertical-align:top;overflow-wrap:anywhere}
+tbody tr:nth-child(even) td{background:#f7f8fa}
+a{color:#b45c00;text-decoration:none;overflow-wrap:anywhere}
+.compact{font-size:9.6pt;line-height:1.5}
+.compact h1{font-size:18pt}
+.compact h2{margin-top:11pt;font-size:12.5pt}
+.compact table{font-size:8.6pt}
+.compact td{height:30pt}
+.compact.final th:nth-child(1),.compact.final td:nth-child(1){white-space:nowrap;text-align:center}
+.compact.final th:nth-child(2),.compact.final td:nth-child(2){white-space:nowrap}
+.compact.final th:nth-child(3),.compact.final td:nth-child(3){white-space:nowrap}
+.compact.final th:nth-child(5),.compact.final td:nth-child(5){white-space:nowrap;text-align:center}
+</style></head><body class="compact final">
+<h1>組員名單與分工表</h1>
+<p><strong>專題名稱</strong>：比特幣量子風險哨兵（PoC）<br><strong>課程</strong>：專題方向二「AI 輔助實作與 PoC 產品開發」期末專題<br><strong>組別</strong>：第十三組　　<strong>日期</strong>：2026-12-22</p>
+<h2>組員名單與分工</h2>
+<table><thead><tr><th>#</th><th>組員姓名</th><th>系級／學號</th><th>負責項目</th><th>貢獻比例 %</th><th>口頭報告可說明之核心成果</th></tr></thead><tbody><tr><td>1</td><td>藍言馨</td><td>資財碩一 115AB8034</td><td>程式碼與儲存庫（核心模組、Claude／Gemini 代理、護欄、自動巡檢、<code>eval.py</code>）、操作與使用說明（<code>guide</code>／<code>manual</code>）、產品執行方式</td><td>25%</td><td>說明「只監測、不簽章」架構、0.11% 交易大小誤差、護欄 10/10 攔截與先複製後遮蔽 bug 修正、一次判讀與斷路器設計</td></tr><tr><td>2</td><td>顏祺宸</td><td>資財碩一 115AB8044</td><td>成果簡報 PDF（16 頁設計與圖表）、展示影片錄製與字幕／分鏡口播稿、AI 工具使用說明、組員名單與分工表彙整、現場展示控場</td><td>25%</td><td>說明 6 步實機展示流程（含 1 分鐘兩輪自動巡檢去重與主網真實地址抽查）、AI 協作揭露內容與現場異常備援流程</td></tr><tr><td>3</td><td>徐玟晴</td><td>資財碩一 115AB8054</td><td>口頭報告前半場（簡報 P1–P6）、查核主網痛點實測數據與外部標準引用（NIST FIPS 204/205、IR 8547、BIP-360）</td><td>25%</td><td>主講專題動機、小林假設情境、主網 12 區塊（1,188 筆交易）找零曝險 43.5% 與 Taproot 3.6% 數據、方案比較與「只監測、不簽章」架構</td></tr><tr><td>4</td><td>黃冠斌</td><td>資財碩一 115AB8036</td><td>口頭報告後半場（簡報 P7–P14）、實測驗收網頁 5 分頁與使用說明、查核系統限制揭露、統整 QA 問答演練</td><td>25%</td><td>主講實機介面展示（曝險、手續費與抗量子、AI 巡檢與護欄、自動巡檢與抽查）、AI 協作驗證實例、8 項指標、已知限制與未來發展</td></tr></tbody></table>
+<ul><li>貢獻比例合計應為 100%。</li><li>「負責項目」可對照 README 4.2 節的 9 個階段與本次繳交項目（簡報、展示影片、AI 工具使用說明）。</li><li>「口頭報告可說明之核心成果」請填每位組員能在現場說明並回答提問的部分。</li></ul>
+<h2>組員確認</h2>
+<p>全體組員確認以上分工與貢獻比例屬實，並共同負責查核繳交內容中的文獻、數據、引用與程式結果。</p>
+</body></html>

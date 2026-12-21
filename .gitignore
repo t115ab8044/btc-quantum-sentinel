@@ -4,3 +4,11 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 deliverables/tmp/
+deliverables/*.mp4
+deliverables/QA問答準備.md
+deliverables/QA問答準備.pdf
+deliverables/src/qa_prep.html
+deliverables/組員名單與分工表_範本.md
+deliverables/組員名單與分工表_範本.pdf
+deliverables/src/team_template.html
+deliverables/team.json.example
