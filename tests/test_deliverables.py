@@ -300,7 +300,9 @@ def test_deck_cover_team(deck):
 
 
 def test_deck_link_annotation(deck):
-    """P14 的程式碼儲存庫、線上使用說明與 YouTube 展示影片都是可點的連結。"""
+    """P1 封面有可點擊 GitHub 連結，P14 有程式碼、線上使用說明與 YouTube 展示影片可點擊連結。"""
+    p1_uris = [a.get_object().get("/A", {}).get("/URI") for a in (deck[0].pages[0].get("/Annots") or [])]
+    assert REPO_URL in p1_uris, f"P1 封面缺少可點擊連結：{REPO_URL}"
     annots = deck[0].pages[13].get("/Annots") or []
     uris = [a.get_object().get("/A", {}).get("/URI") for a in annots]
     for url in (GUIDE_URL, REPO_URL, VIDEO_URL):

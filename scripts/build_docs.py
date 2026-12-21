@@ -440,7 +440,8 @@ def build_deck(team: dict) -> str:
     s.append(f'''<section class="slide cover" id="p1"><div class="bar"></div>
 <div class="in"><span class="tag">{COURSE}</span>
 <h1>比特幣量子風險哨兵<span style="color:#f6a548">（PoC）</span></h1>
-<div class="sub">找出公鑰已曝光的資金・試算遷移成本・由 AI 持續監測<br><b>只監測、不簽章</b>的比特幣量子曝險監測工具</div></div>
+<div class="sub">找出公鑰已曝光的資金・試算遷移成本・由 AI 持續監測<br><b>只監測、不簽章</b>的比特幣量子曝險監測工具</div>
+<div style="margin-top:24px"><a href="{REPO_URL}" style="display:inline-flex;align-items:center;gap:10px;background:#1e2128;border:1px solid #4a3a26;border-radius:999px;padding:8px 18px;color:#f6a548;font-size:15px;font-weight:700;text-decoration:none"><span style="color:#d9d4cb;font-weight:600">GitHub</span><span>{REPO_URL}</span></a></div></div>
 <div class="meta"><div class="mbox"><div class="k">日期</div><div class="v">{team["date"]}</div></div>
 <div class="mbox"><div class="k">組別</div><div class="v">{html.escape(team["group"])}</div></div>
 <div class="mbox" style="flex:1;min-width:0"><div class="k">組員</div><div class="v">{names_html}</div></div></div>
