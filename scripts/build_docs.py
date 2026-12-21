@@ -51,7 +51,7 @@ COURSE = "專題方向二「AI 輔助實作與 PoC 產品開發」期末專題"
 DATE = "2026-12-22"
 GUIDE_URL = "https://claude.ai/artifact/CXveYjdQC6kZMHn4sQKYHB"
 REPO_URL = "https://github.com/t115ab8044/btc-quantum-sentinel"
-VIDEO_URL = "https://youtu.be/DBF-fBjRwUI"
+VIDEO_URL = "https://youtu.be/PVvfExezlqE"
 RUN_CMD = "python -m uvicorn app:app --port 8770"
 TOTAL = 17
 FONT = '"Microsoft JhengHei","Segoe UI Emoji",sans-serif'
@@ -569,12 +569,12 @@ def build_deck(team: dict) -> str:
 
     # P11 獨立實機展示影片頁
     chapters = [
-        ("0:04", "步驟 1｜曝險掃描", "載入 5 種示範地址，找出 42.9% 長期曝險與未確認轉出"),
-        ("0:31", "步驟 2｜遷移與手續費", "比較即時與擁擠費率、切換 Taproot 觸發警告、查看抗量子倍數"),
-        ("0:55", "步驟 3｜量子情境", "慢速／快速量子攻擊風險矩陣與兩類對策"),
-        ("1:05", "步驟 4｜AI 巡檢與護欄", "變化偵測、P1/P2/P3 建議、識破提示注入與 4 項唯讀工具"),
-        ("1:43", "步驟 5｜自動巡檢兩輪", "1 分鐘排程第 1 輪通知，真實等候第 2 輪驗證去重不重複打擾"),
-        ("2:17", "步驟 6｜主網即時抽查", "隨機抽查最新區塊 980,652 真實地址，展示斷路器自動切換備援"),
+        ("0:05", "步驟 1｜曝險掃描", "載入 5 種示範地址，找出 42.9% 長期曝險與未確認轉出"),
+        ("0:19", "步驟 2｜遷移與手續費", "試算即時費率、切換 Taproot 觸發警告、查看抗量子倍數"),
+        ("0:36", "步驟 3｜量子情境", "慢速／快速量子攻擊風險矩陣與防護對策"),
+        ("0:41", "步驟 4｜AI 巡檢與護欄", "P1/P2/P3 優先行動、識破提示注入與 4 項唯讀工具清單"),
+        ("1:02", "步驟 5｜自動巡檢兩輪", "每分鐘排程第 1 輪通知，第 2 輪無變化靜音不重複打擾"),
+        ("1:13", "步驟 6｜主網即時抽查", "隨機抽查最新區塊 980,652 真實主網地址與即時曝險判定"),
     ]
     ch_html = "".join(
         f'<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #eceef2">'
@@ -594,14 +594,14 @@ def build_deck(team: dict) -> str:
         '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,22,27,.45) 0%,rgba(20,22,27,.25) 45%,rgba(20,22,27,.88) 100%)"></div>'
         '<div style="position:absolute;top:16px;left:18px;display:flex;gap:8px;align-items:center">'
         '<span style="background:#e8780a;color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px">YouTube 實機展示</span>'
-        '<span style="background:rgba(20,22,27,.78);color:#f4f1ec;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid #3c4250">2:47・字幕語音版</span></div>'
+        '<span style="background:rgba(20,22,27,.78);color:#f4f1ec;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid #3c4250">1:24・繁中語音字幕版</span></div>'
         f'<div style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%)">{play_svg}</div>'
         '<div style="position:absolute;left:18px;right:18px;bottom:16px">'
         '<div style="color:#fff;font-size:18px;font-weight:700;line-height:24px">比特幣量子風險哨兵（PoC）— 6 步實機操作展示</div>'
         '<div style="margin-top:8px;height:4px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden">'
         '<div style="width:28%;height:100%;background:#e8780a"></div></div>'
         '<div style="display:flex;justify-content:space-between;color:#d9d4cb;font-size:12px;margin-top:6px">'
-        '<span>點擊畫面直接開啟 YouTube 播放</span><span>1600 × 900・30fps・02:47</span></div></div></a>'
+        '<span>點擊畫面直接開啟 YouTube 播放</span><span>1600 × 900・30fps・01:24</span></div></div></a>'
     )
     s.append(slide(11, "實機展示影片", "完整 6 步實機操作展示（YouTube）",
                    "全程實機操作本機伺服器，完整走過 README 第 5 節全部 6 個展示步驟（含真實等候 1 分鐘第 2 輪自動巡檢去重驗證）。",
@@ -610,7 +610,7 @@ def build_deck(team: dict) -> str:
                    f'<div><b>YouTube 影片連結</b><div class="small" style="color:#c8cdd8;margin-top:2px">附繁體中文字幕與語音解說，現場網路異常時亦可作為即時備援</div></div>'
                    f'<a href="{VIDEO_URL}" style="background:#e8780a;color:#fff;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;text-decoration:none;white-space:nowrap">{VIDEO_URL}</a>'
                    '</div></div>'
-                   f'<div class="col"><div class="card" style="flex:1;padding:12px 16px"><h3>6 步影片章節導覽（總長 2:47）</h3>'
+                   f'<div class="col"><div class="card" style="flex:1;padding:12px 16px"><h3>6 步影片章節導覽（總長 1:24）</h3>'
                    f'<div>{ch_html}</div></div></div>'))
 
     # P12 AI 協作

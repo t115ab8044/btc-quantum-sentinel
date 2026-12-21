@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "deliverables"
 GUIDE_URL = "https://claude.ai/artifact/CXveYjdQC6kZMHn4sQKYHB"
 REPO_URL = "https://github.com/t115ab8044/btc-quantum-sentinel"
-VIDEO_URL = "https://youtu.be/DBF-fBjRwUI"
+VIDEO_URL = "https://youtu.be/PVvfExezlqE"
 ATTACKER = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq"
 # 截圖當下的即時費率（畫面右上角「手續費 3/2/1 sat/vB」）
 SHOT_FEES = {"fastestFee": 3, "halfHourFee": 2, "hourFee": 2, "economyFee": 1, "minimumFee": 1}
@@ -262,7 +262,7 @@ DECK_EXPECTED = {
         "04_ai_patrol.png", "04_ai_guardrail.png"],
     10: ["每1分鐘", "17:06:22", "17:07:24", "不重複通知", "每日AI10次上限", "0/10", "區塊980,652", "139.9BTC",
          "139.89527239", "05_auto_patrol_round2.png", "06_live_random.png"],
-    11: ["實機展示影片", "YouTube", VIDEO_URL, "2:47", "0:04", "0:31", "0:55", "1:05", "1:43", "2:17"],
+    11: ["實機展示影片", "YouTube", VIDEO_URL, "1:24", "0:05", "0:19", "0:36", "0:41", "1:02", "1:13"],
     12: ["人機分工", "9階段任務拆解", "先確定性核心、再加AI", "API實測修正", "對抗測試抓到護欄的真bug", "斷路器解限流",
          "一次判讀省額度與快取", "依回饋改版介面與說明", "79個名詞", "ClaudeOpus5.5"],
     13: ["地址類型辨識準確率", "錯字地址攔截率", "交易大小估算平均誤差", "曝險判定交叉驗證一致率", "護欄攔截率／誤攔",
