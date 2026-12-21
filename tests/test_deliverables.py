@@ -270,8 +270,7 @@ DECK_EXPECTED = {
          "尚未實測「節省使用者時間」"],
     14: ["資料來源與性質對照表", "真實主網", "即時", "模擬", "假設情境", "實測", "已知限制與風險誠實揭露", "量子時程不確定",
          "P2PK", "多簽與腳本", "xpub", "公開API與隱私", "AI免費額度與樣本數"],
-    15: ["xpub匯入", "未簽章PSBT", "LINE／Email推播", "追蹤BIP-360", "python-muvicornapp:app--port8770",
-         GUIDE_URL, REPO_URL, VIDEO_URL, "2:47", "6步展示流程"],
+    15: ["未來發展方向", "xpub匯入", "未簽章PSBT", "LINE／Email推播通知", "追蹤BIP-360", "只監測、不簽章"],
     16: ["組員名單與分工表", "共同繳交附錄（一）", "系級／學號", "負責項目", "口頭報告可說明之核心成果"],
     17: ["AI工具使用說明與查核聲明", "共同繳交附錄（二）", "ClaudeCode（ClaudeOpus5.5）", "GoogleAntigravity",
          "刻意不交給AI的事項", "AI工具使用說明.pdf"],
@@ -301,14 +300,11 @@ def test_deck_cover_team(deck):
 
 
 def test_deck_link_annotation(deck):
-    """P1 封面有 GitHub 連結、P11 影片頁有 YouTube 連結、P15 有三大資源連結。"""
+    """P1 封面有 GitHub 連結、P11 影片頁有 YouTube 連結；P16 無聯防橫幅。"""
     p1_uris = [a.get_object().get("/A", {}).get("/URI") for a in (deck[0].pages[0].get("/Annots") or [])]
     assert REPO_URL in p1_uris, f"P1 封面缺少可點擊連結：{REPO_URL}"
     p11_uris = [a.get_object().get("/A", {}).get("/URI") for a in (deck[0].pages[10].get("/Annots") or [])]
     assert VIDEO_URL in p11_uris, f"P11 影片頁缺少可點擊連結：{VIDEO_URL}"
-    p15_uris = [a.get_object().get("/A", {}).get("/URI") for a in (deck[0].pages[14].get("/Annots") or [])]
-    for url in (GUIDE_URL, REPO_URL, VIDEO_URL):
-        assert url in p15_uris, f"P15 缺少可點擊連結：{url}"
     assert not has(deck[1][15], "現場報告與QA聯防")
 
 

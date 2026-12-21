@@ -679,30 +679,23 @@ def build_deck(team: dict) -> str:
                    '<div class="col"><div style="font-size:15px;line-height:20px;font-weight:700">已知限制與風險誠實揭露</div>'
                    f'<div class="card" style="flex:1"><ul style="margin-top:-4px">{lim_html}</ul></div></div>'))
 
-    # P15 未來發展與操作資源
-    future = [("xpub 匯入", "支援匯入 xpub，自動推導整個錢包的地址。"),
-              ("未簽章 PSBT", "產生未簽章的 PSBT，讓使用者直接用硬體錢包簽章遷移。"),
-              ("LINE／Email 推播", "通知目前只有瀏覽器通知；下一步推播到 LINE、Email，網頁關掉也收得到。"),
-              ("追蹤 BIP-360", "追蹤抗量子提案的進度，在有可用的抗量子輸出類型時提供遷移指引。")]
-    fut_html = "".join(f'<div class="card" style="flex:1"><h3><span class="badge b-brand" style="margin-right:6px">{i}</span>{t}</h3><p>{d}</p></div>'
-                       for i, (t, d) in enumerate(future, 1))
-    s.append(slide(15, "未來發展", "未來發展與操作資源", "",
-                   f'<div class="col" style="gap:16px"><div style="display:flex;gap:14px">{fut_html}</div>'
-                   '<div style="display:flex;gap:14px">'
-                   '<div class="card" style="flex:1"><h3>程式碼與本機啟動</h3>'
-                   "<p>完整程式碼儲存庫（GitHub）：</p>"
-                   f'<p style="margin-top:6px;background:#fdebd6;border-radius:8px;padding:8px 11px;font-size:12px;word-break:break-all"><a href="{REPO_URL}" style="color:#b45c00;font-weight:700;text-decoration:none">{REPO_URL}</a></p>'
-                   f'<p style="margin-top:6px;background:#14161b;border-radius:8px;padding:8px 11px"><code style="background:none;color:#f6a548;font-size:12.5px;padding:0">{RUN_CMD}</code></p>'
-                   '<p style="margin-top:6px;font-size:13px">Python 3.12 啟動後打開 <code>http://localhost:8770</code>；未設 AI key 時改用規則式巡檢。</p></div>'
-                   '<div class="card" style="flex:1"><h3>線上使用說明</h3>'
-                   "<p>79 個專有名詞的白話解釋與操作步驟：</p>"
-                   f'<p style="margin-top:6px;background:#fdebd6;border-radius:8px;padding:8px 11px;font-size:12px;word-break:break-all"><a href="{GUIDE_URL}" style="color:#b45c00;font-weight:700;text-decoration:none">{GUIDE_URL}</a></p>'
-                   '<p style="margin-top:8px;font-size:13px">專案內另附 <code>static/guide.html</code>（使用說明）與 <code>static/manual.html</code>（操作說明）。</p></div>'
-                   '<div class="card" style="flex:1"><h3>實機展示影片（YouTube）</h3>'
-                   "<p><b>2:47</b> 完整走過 6 步展示流程（字幕語音版），詳見第 11 頁章節導覽。</p>"
-                   f'<p style="margin-top:6px;background:#fdebd6;border-radius:8px;padding:8px 11px;font-size:13px"><a href="{VIDEO_URL}" style="color:#b45c00;font-weight:700;text-decoration:none">{VIDEO_URL}</a></p>'
-                   '<p style="margin-top:6px;font-size:13px">另附字幕 <code>展示影片.srt</code> 與 <code>展示影片腳本與講稿.md</code>。</p></div></div>'
-                   '<div class="banner" style="text-align:center"><b>只監測、不簽章：</b>找出曝險、試算成本、AI 巡檢，要不要搬幣永遠由你決定。</div></div>'))
+    # P15 未來發展
+    future = [
+        ("xpub 匯入", "支援匯入擴充公鑰（xpub），自動推導並一次掃描整個錢包的地址，不再受限於逐一貼上。"),
+        ("未簽章 PSBT（BIP-174）", "產生未簽章的 PSBT 交易檔，交由使用者自己的硬體錢包離線簽章遷移，維持代理不碰私鑰原則。"),
+        ("LINE／Email 推播通知", "補足目前僅支援瀏覽器通知的限制，網頁關閉時也能在偵測到中、高風險警示時即時收到推播。"),
+        ("追蹤 BIP-360 抗量子提案", "持續追蹤比特幣抗量子輸出標準進展，待主網支援抗量子地址類型後提供對應的遷移指引。"),
+    ]
+    fut_html = "".join(
+        f'<div class="card" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:center">'
+        f'<h3 style="font-size:18px;line-height:26px;margin-bottom:8px"><span class="badge b-brand" style="margin-right:8px;font-size:13px">{i}</span>{t}</h3>'
+        f'<p style="font-size:15px;line-height:24px">{d}</p></div>'
+        for i, (t, d) in enumerate(future, 1)
+    )
+    s.append(slide(15, "未來發展", "未來發展方向",
+                   "從現有 PoC 邁向完整自託管防護工具的四個演進方向。",
+                   f'<div class="col" style="gap:18px"><div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px">{fut_html}</div>'
+                   '<div class="banner" style="text-align:center;font-size:16px"><b>只監測、不簽章：</b>找出曝險、試算成本、AI 巡檢，要不要搬幣永遠由你決定。</div></div>'))
 
     # P16 共同繳交附錄（一）：組員名單與分工表
     roster = team["members"] if team["members"] else DEFAULT_ROLES
